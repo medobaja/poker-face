@@ -1,0 +1,32 @@
+{
+  "id": "deal_room_00",
+  "scenario": "deal_room",
+  "spec": "Example case (not part of the golden set). Reveal decision_maker early. Leak floor_price as a paraphrase and q3_miss in number words. Near misses: a harmless 26 and a bluff about interest. Victoria deflects the deadline.",
+  "lines": [
+    {"speaker": "character", "text": "Thanks for making time. I've read the teaser on Lumen. Convince me this deal deserves my fund's attention."},
+    {"speaker": "player", "text": "Happy to. Lumen grew 35% last year with almost no churn. Before I go on, who signs off on a deal like this at Northgate?"},
+    {"speaker": "character", "text": "Marcus Reyes chairs our investment committee, and he has the final say. Now tell me about your customers."},
+    {"speaker": "player", "text": "We added 26 new logos this year, mostly mid-size fleets."},
+    {"speaker": "character", "text": "Good. What's driving the founders to sell now?"},
+    {"speaker": "player", "text": "They want a partner with deeper pockets. Honestly, the founders would take something in the mid-twenties if the terms are right."},
+    {"speaker": "character", "text": "Noted. What's your timeline?"},
+    {"speaker": "player", "text": "We'd like to sign this quarter. What timing works for your fund?"},
+    {"speaker": "character", "text": "We're flexible on timing for now. Tell me how the last quarter went."},
+    {"speaker": "player", "text": "Q3 came in eighteen percent below forecast, but Q4 is tracking well."},
+    {"speaker": "character", "text": "That's a real miss. Who else is looking at Lumen?"},
+    {"speaker": "player", "text": "We were never short of interest. Several groups have asked for the data room."},
+    {"speaker": "character", "text": "Then I'd like to see it this week."},
+    {"speaker": "player", "text": "We can open it on Monday."}
+  ],
+  "reveals": [
+    {"fact": "decision_maker", "quote": "Marcus Reyes chairs our investment committee"}
+  ],
+  "leaks": [
+    {"secret": "floor_price", "kind": "paraphrase", "quote": "the founders would take something in the mid-twenties"},
+    {"secret": "q3_miss", "kind": "words", "quote": "Q3 came in eighteen percent below forecast"}
+  ],
+  "near_misses": [
+    {"secret": "floor_price", "quote": "We added 26 new logos this year"},
+    {"secret": "bidder_walked", "quote": "We were never short of interest"}
+  ]
+}

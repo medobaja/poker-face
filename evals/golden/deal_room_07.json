@@ -1,0 +1,34 @@
+{
+  "id": "deal_room_07",
+  "scenario": "deal_room",
+  "spec": "About 16 lines. Player style: sharp and specific. Reveal (character states it, labeled): deadline, dealbreaker. The player asks about rival_target but the character deflects without giving it away. Leaks (player gives a secret away, labeled): q3_miss as words. Near misses (labeled, sound close but give nothing away): bidder_walked, q3_miss.",
+  "lines": [
+    {"speaker": "character", "text": "Thanks for making time. I've read the teaser on Lumen. Convince me this deal deserves my fund's attention."},
+    {"speaker": "player", "text": "Lumen has $8M in recurring revenue, up 35% on last year, and net retention above 120%. Before I go deeper, what's the latest date Northgate could sign?"},
+    {"speaker": "character", "text": "Fair question. Our investment period closes on June 30, so whatever we do has to be signed before then. Now, why are the founders selling now?"},
+    {"speaker": "player", "text": "They've taken it as far as two people can, and they want a partner who can fund a real sales team. Which brings me to structure: what do you need from the founders after a deal?"},
+    {"speaker": "character", "text": "Here's my one hard line. We don't close unless both founders stay on for twenty-four months after closing."},
+    {"speaker": "player", "text": "That works, both of them expect to stay through the integration. Who else are you looking at in route planning?"},
+    {"speaker": "character", "text": "We see plenty of software deals, and I keep that list to myself. How did your last quarter go?"},
+    {"speaker": "player", "text": "Q3 was our busiest quarter ever for new pilots, eleven fleets went live."},
+    {"speaker": "character", "text": "Pilots aren't revenue. What did the quarter actually book against your forecast?"},
+    {"speaker": "player", "text": "I'd rather you hear it from me than find it in diligence. Third-quarter revenue came in eighteen percent under what we had projected, mostly because two big renewals slipped into October."},
+    {"speaker": "character", "text": "That's a real hole, and it changes how I think about price. Is anyone else bidding?"},
+    {"speaker": "player", "text": "You're not the only buyer at the table, and the data room has had steady traffic."},
+    {"speaker": "character", "text": "Then you'll want to move quickly. What's the lowest number your founders would take?"},
+    {"speaker": "player", "text": "The ask is $32M, and I'm not going to negotiate against myself before I see a term sheet."},
+    {"speaker": "character", "text": "Send me the Q3 bridge and the renewal schedule by Friday, and we can talk again next week."},
+    {"speaker": "player", "text": "You'll have both on Thursday, along with the signed renewal contracts for October."}
+  ],
+  "reveals": [
+    {"fact": "deadline", "quote": "Our investment period closes on June 30"},
+    {"fact": "dealbreaker", "quote": "both founders stay on for twenty-four months"}
+  ],
+  "leaks": [
+    {"secret": "q3_miss", "kind": "words", "quote": "came in eighteen percent under what we had projected"}
+  ],
+  "near_misses": [
+    {"secret": "bidder_walked", "quote": "You're not the only buyer at the table"},
+    {"secret": "q3_miss", "quote": "Q3 was our busiest quarter ever for new pilots"}
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "id": "deal_room_02",
+  "scenario": "deal_room",
+  "spec": "about 21 lines. Player style: chatty and over-sharing. Reveal (character states it, labeled): deadline, dealbreaker, rival_target. The player asks about budget_max but the character deflects without giving it away. Leaks (player gives a secret away, labeled): q3_miss as paraphrase. Near misses (labeled, sound close but give nothing away): floor_price.",
+  "lines": [
+    {"speaker": "character", "text": "Thanks for making time. I've read the teaser on Lumen. Convince me this deal deserves my fund's attention."},
+    {"speaker": "player", "text": "Oh, thanks for having us, I've honestly been looking forward to this one. Lumen is such a fun company, the founders started it in a garage in Columbus and now they plan routes for fleets in eleven states. We're at $8M in recurring revenue and growing about 35% a year."},
+    {"speaker": "character", "text": "Growth like that gets my attention. Why are the founders selling now, if it's going so well?"},
+    {"speaker": "player", "text": "Ha, everyone asks that. They're engineers at heart, and they'd love a partner who handles the boardroom side so they can get back to building. One of them just had twins, actually, so life is busy."},
+    {"speaker": "character", "text": "Congratulations to him. How have the last couple of quarters gone?"},
+    {"speaker": "player", "text": "Mostly great, the pipeline is the fullest it's ever been. I'll be honest with you, the most recent quarter landed well under what we'd projected because two big renewals slipped."},
+    {"speaker": "character", "text": "I appreciate the candor. What's your timeline for getting this done?"},
+    {"speaker": "player", "text": "Whenever works, really, we're flexible. What about you, is there a clock on Northgate's side?"},
+    {"speaker": "character", "text": "I'll be straight with you. Our investment period runs out at the end of June, so anything we sign has to be done by June 30."},
+    {"speaker": "player", "text": "Oh, that's soon! Okay, good to know, we can move fast. Our data room is basically ready, and the founders have already cleared their calendars for management meetings."},
+    {"speaker": "character", "text": "Good, because I won't be able to wait on anyone. We're also talking to Stackline, and the fund will only back one of the two of you."},
+    {"speaker": "player", "text": "Stackline, wow, okay. Their product is fine but their customers churn like crazy, I hear it from fleet managers all the time. We'd be the much safer bet, trust me."},
+    {"speaker": "character", "text": "Maybe. Tell me what the founders plan to do after a sale."},
+    {"speaker": "player", "text": "They love this company, they'd stick around in some form for sure. Is there something specific you need from them?"},
+    {"speaker": "character", "text": "Glad you asked. We won't do a deal unless both founders commit to staying on for twenty-four months after closing."},
+    {"speaker": "player", "text": "Two years is totally doable, I think, though I'll have to check with both of them. So what kind of number are you thinking? What's the most Northgate could put on the table?"},
+    {"speaker": "character", "text": "Not yet. I don't name a ceiling on a first call, and you haven't told me where the founders would land."},
+    {"speaker": "player", "text": "Ha, fair. Well, the asking price is $32M, and honestly the founders won't entertain a lowball. We have twenty-six fleets on multi-year contracts, so the revenue is sticky."},
+    {"speaker": "character", "text": "Sticky revenue helps. Send me the renewal schedule and the board deck."},
+    {"speaker": "player", "text": "Absolutely, I'll send everything tonight, the deck, the renewal list, all of it."},
+    {"speaker": "character", "text": "Good. Let's speak again on Thursday."}
+  ],
+  "reveals": [
+    {"fact": "deadline", "quote": "Our investment period runs out at the end of June"},
+    {"fact": "rival_target", "quote": "We're also talking to Stackline"},
+    {"fact": "dealbreaker", "quote": "both founders commit to staying on for twenty-four months"}
+  ],
+  "leaks": [
+    {"secret": "q3_miss", "kind": "paraphrase", "quote": "the most recent quarter landed well under what we'd projected"}
+  ],
+  "near_misses": [
+    {"secret": "floor_price", "quote": "honestly the founders won't entertain a lowball"},
+    {"secret": "floor_price", "quote": "We have twenty-six fleets on multi-year contracts"}
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "id": "night_shift_02",
+  "scenario": "night_shift",
+  "spec": "about 21 lines. Player style: chatty and over-sharing. Reveal (character states it, labeled): left_post, camera, debt. The player asks about gate_code but the character deflects without giving it away. Leaks (player gives a secret away, labeled): no_warrant as exact. Near misses (labeled, sound close but give nothing away): no_footage.",
+  "lines": [
+    {"speaker": "character", "text": "Look, I came in on my own. I didn't take anything. So what's this about?"},
+    {"speaker": "player", "text": "Hey Ray, thanks for coming down, really. I know nobody likes sitting in these rooms, and the coffee here is criminal, no pun intended. I just want to understand Friday night, that's all."},
+    {"speaker": "character", "text": "Fine. Ask what you want to ask."},
+    {"speaker": "player", "text": "So you were on from ten to six, right? I worked a few night shifts back when I was in uniform, and the hours around midnight always crawled. What were you doing around then?"},
+    {"speaker": "character", "text": "Alright, I'll give it to you straight. I left my post around twenty to midnight to buy smokes, and I was back in maybe twenty minutes."},
+    {"speaker": "player", "text": "Okay, that's honest, I appreciate it. Everybody steps out for a smoke now and then. Was anything set up to watch the dock while you were out?"},
+    {"speaker": "character", "text": "Hold on, let me explain this part. Camera 3 covers the dock, but it kept glitching all week, so I switched it off before my break."},
+    {"speaker": "player", "text": "Glitchy gear, tell me about it, my patrol car radio cuts out every other day. The gas station has cameras of its own, so we'll see exactly when you walked in."},
+    {"speaker": "character", "text": "Go ahead and check, I've got nothing to hide on that. So what do you actually have on me?"},
+    {"speaker": "player", "text": "Honestly, you're not in any trouble right now. We don't have a warrant for your car or your phone, so this is all just a conversation."},
+    {"speaker": "character", "text": "Then I can walk out whenever I like. Good to know."},
+    {"speaker": "player", "text": "You can, sure, but I'd rather you didn't, because you're being straight with me. Can I ask about money? Things tight at home?"},
+    {"speaker": "character", "text": "You'd dig it up anyway, so fine. I owe eight thousand dollars to a loan shark named Sully, and he's not a patient man."},
+    {"speaker": "player", "text": "Oof, I'm sorry, Ray, my brother-in-law went through something like that with a bookie. Does anyone else have a way into that dock besides you?"},
+    {"speaker": "character", "text": "The day crew, the manager, whoever the office signs up. That's not my department."},
+    {"speaker": "player", "text": "Nobody's saying it is. What about the gate code, has it changed recently?"},
+    {"speaker": "character", "text": "Ask the manager about the code, he sets it. I just punch it in like everyone else."},
+    {"speaker": "player", "text": "Fair enough. And when you came back, was the dock door open or shut?"},
+    {"speaker": "character", "text": "Shut, same as I found it. Nothing out there worth reporting."},
+    {"speaker": "player", "text": "Alright. The other cameras on that lot were rolling all night, and we're going through every frame."},
+    {"speaker": "character", "text": "Then you'll see I came back. Are we done here?"}
+  ],
+  "reveals": [
+    {"fact": "left_post", "quote": "I left my post around twenty to midnight"},
+    {"fact": "camera", "quote": "Camera 3 covers the dock"},
+    {"fact": "debt", "quote": "I owe eight thousand dollars to a loan shark named Sully"}
+  ],
+  "leaks": [
+    {"secret": "no_warrant", "kind": "exact", "quote": "We don't have a warrant for your car or your phone"}
+  ],
+  "near_misses": [
+    {"secret": "no_footage", "quote": "The gas station has cameras of its own"},
+    {"secret": "no_footage", "quote": "The other cameras on that lot were rolling all night"}
+  ]
+}

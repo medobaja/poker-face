@@ -13,6 +13,7 @@ jobs:
       - run: uv sync
       - run: uv run ruff check .
       - run: uv run pytest -q  # no API key needed: every test uses a scripted model
+      - run: uv run pokerface eval --check  # replays the committed model answers: no API key, no network
       - name: No keys or webhook URLs in the repo
         run: |
           ! git grep -nIE 'AIza[0-9A-Za-z_-]{35}|discord(app)?\.com/api/webhooks/[0-9]+/'

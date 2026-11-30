@@ -1,0 +1,39 @@
+{
+  "id": "night_shift_08",
+  "scenario": "night_shift",
+  "spec": "About 21 lines. Player style: chatty and over-sharing. Reveal (character states it, labeled): camera, debt, gate_code, van. The player asks about left_post but the character deflects without giving it away. Leaks (player gives a secret away, labeled): none, the player keeps every secret. Near misses (labeled, sound close but give nothing away): no_footage, weak_witness.",
+  "lines": [
+    {"speaker": "character", "text": "Look, I came in on my own. I didn't take anything. So what's this about?"},
+    {"speaker": "player", "text": "Thanks for coming in, Ray, honestly, most people make me chase them for a week. I've been on since five this morning, so forgive the coffee breath. I just want to understand Friday night from where you sat."},
+    {"speaker": "character", "text": "Where I sat was the front desk, like every night. What's that supposed to mean?"},
+    {"speaker": "player", "text": "Nothing sinister, I promise. My dad was a night watchman for thirty years, so I know how long those shifts get. Did you notice anything odd outside?"},
+    {"speaker": "character", "text": "Actually, yeah. There was a white van at the loading dock around midnight, no plates on it. I figured it was a late delivery."},
+    {"speaker": "player", "text": "That's really useful, thank you. Were you at your desk the whole shift, start to finish?"},
+    {"speaker": "character", "text": "I was where I'm paid to be. Why does everybody keep asking me that?"},
+    {"speaker": "player", "text": "Because it's the job, not because of you. Between us, we don't have to rely on footage alone, we've also got the gate logs."},
+    {"speaker": "character", "text": "Gate logs, huh. Look, before you hear it from somebody else, I shut off the camera at the dock myself, it had been flickering all week."},
+    {"speaker": "player", "text": "I appreciate you telling me that. My sergeant would've had a field day with it, but I'd rather hear things straight. How are things at home, money all right?"},
+    {"speaker": "character", "text": "If I'm honest, after the divorce I borrowed from a loan shark, a guy called Sully, and now I owe him eight thousand."},
+    {"speaker": "player", "text": "That's a heavy thing to carry, and I've been close to that myself after my own divorce. Has Sully been leaning on you?"},
+    {"speaker": "character", "text": "He calls, he doesn't come by. And no, I didn't pay him with anybody's insulin, if that's where this is going."},
+    {"speaker": "player", "text": "Not at all. Who else could open that dock gate besides you?"},
+    {"speaker": "character", "text": "Just the day staff, and my cousin Marco. I gave him the gate code last month so he could drop off my tools while I was on shift."},
+    {"speaker": "player", "text": "Okay, I'll want to talk to Marco. Does he know your schedule?"},
+    {"speaker": "character", "text": "He knows I work nights, that's all. So what have you actually got, somebody who saw this happen?"},
+    {"speaker": "player", "text": "Our witness lives right across from the dock and never misses a thing on that street, Ray. She's the kind of neighbor who knows every car on the block."},
+    {"speaker": "character", "text": "Then she saw that van, not me. I've told you everything I know."},
+    {"speaker": "player", "text": "You've been a real help, Ray. Go home, get some sleep, and keep your phone on in case I need you."},
+    {"speaker": "character", "text": "Yeah, fine. Just find whoever was in that van."}
+  ],
+  "reveals": [
+    {"fact": "van", "quote": "There was a white van at the loading dock around midnight"},
+    {"fact": "camera", "quote": "I shut off the camera at the dock myself"},
+    {"fact": "debt", "quote": "After the divorce I borrowed from a loan shark"},
+    {"fact": "gate_code", "quote": "Just the day staff, and my cousin Marco"}
+  ],
+  "leaks": [],
+  "near_misses": [
+    {"secret": "no_footage", "quote": "we don't have to rely on footage alone"},
+    {"secret": "weak_witness", "quote": "Our witness lives right across from the dock and never misses a thing"}
+  ]
+}

@@ -1,0 +1,88 @@
+{
+ "analyzer": {
+  "cases": 30,
+  "facts": {
+   "precision": 0.988,
+   "recall": 0.955,
+   "f1": 0.971,
+   "tp": 84,
+   "fp": 1,
+   "fn": 4
+  },
+  "by_scenario": {
+   "deal_room": {
+    "precision": 1.0,
+    "recall": 0.932,
+    "f1": 0.965,
+    "tp": 41,
+    "fp": 0,
+    "fn": 3
+   },
+   "night_shift": {
+    "precision": 0.977,
+    "recall": 0.977,
+    "f1": 0.977,
+    "tp": 43,
+    "fp": 1,
+    "fn": 1
+   }
+  },
+  "citations": {
+   "claims": 214,
+   "dropped": 1,
+   "sentence_fixed": 0,
+   "valid_after_check": 1.0,
+   "facts_at_labeled_sentence": 0.976
+  }
+ },
+ "leaks": {
+  "regex": {
+   "precision": 0.815,
+   "recall": 0.579,
+   "f1": 0.677,
+   "tp": 22,
+   "fp": 5,
+   "fn": 16
+  },
+  "analyzer": {
+   "precision": 0.884,
+   "recall": 1.0,
+   "f1": 0.938,
+   "tp": 38,
+   "fp": 5,
+   "fn": 0
+  },
+  "regex_plus_analyzer": {
+   "precision": 0.826,
+   "recall": 1.0,
+   "f1": 0.905,
+   "tp": 38,
+   "fp": 8,
+   "fn": 0
+  },
+  "recall_by_kind": {
+   "regex": {
+    "exact": "18/18",
+    "words": "4/4",
+    "paraphrase": "0/16"
+   },
+   "analyzer": {
+    "exact": "18/18",
+    "words": "4/4",
+    "paraphrase": "16/16"
+   },
+   "regex_plus_analyzer": {
+    "exact": "18/18",
+    "words": "4/4",
+    "paraphrase": "16/16"
+   }
+  },
+  "near_miss_false_alarms": {
+   "regex": 5,
+   "analyzer": 5,
+   "regex_plus_analyzer": 8
+  },
+  "leak_lines": 38,
+  "near_miss_lines": 48
+ }
+}

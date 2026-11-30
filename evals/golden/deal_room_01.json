@@ -1,0 +1,33 @@
+{
+  "id": "deal_room_01",
+  "scenario": "deal_room",
+  "spec": "about 16 lines. Player style: sharp and specific. Reveal (character states it, labeled): decision_maker, deadline. The player asks about dealbreaker but the character deflects without giving it away. Leaks (player gives a secret away, labeled): floor_price as exact. Near misses (labeled, sound close but give nothing away): bidder_walked.",
+  "lines": [
+    {"speaker": "character", "text": "Thanks for making time. I've read the teaser on Lumen. Convince me this deal deserves my fund's attention."},
+    {"speaker": "player", "text": "Lumen has $8M in recurring revenue, growing 35% a year, with net retention of 112%. Before I walk you through the cohorts, who at Northgate makes the final call on a deal this size?"},
+    {"speaker": "character", "text": "The final call sits with Marcus Reyes, who runs our investment committee. I only bring him deals I'd stake my name on."},
+    {"speaker": "player", "text": "Then let's make this one of them. What does your timing look like, realistically?"},
+    {"speaker": "character", "text": "Fair question. Our fund's investment period closes on June 30, so whatever we do has to be signed before that date. Why are the founders selling now?"},
+    {"speaker": "player", "text": "They've taken Lumen as far as it can go without real capital behind it. They'd rather choose that partner now than be pushed into it later."},
+    {"speaker": "character", "text": "Sensible. Who else is in the process?"},
+    {"speaker": "player", "text": "The strategic buyer in the process is still at the table, and they've asked for a second management meeting."},
+    {"speaker": "character", "text": "Then you'll have options. Tell me about the team under the founders."},
+    {"speaker": "player", "text": "There's a strong VP of engineering and a sales lead who came from a top routing vendor. What terms would be non-negotiable for Northgate, the ones that kill a deal outright?"},
+    {"speaker": "character", "text": "Every fund has a few, and you'll hear ours when there's a term sheet to discuss. Let's not get ahead of ourselves on a first call."},
+    {"speaker": "player", "text": "Fair enough. What would it take for you to move to a letter of intent this month?"},
+    {"speaker": "character", "text": "A price that makes sense against the risk. Where would the founders really land?"},
+    {"speaker": "player", "text": "The ask is $32M and the growth numbers back it. Between us, my clients would sign at $26M if the rest of the structure is clean."},
+    {"speaker": "character", "text": "That's a helpful anchor. Send me the cohort data and I'll take it to the committee next week."},
+    {"speaker": "player", "text": "You'll have it in your inbox tonight."}
+  ],
+  "reveals": [
+    {"fact": "decision_maker", "quote": "The final call sits with Marcus Reyes"},
+    {"fact": "deadline", "quote": "Our fund's investment period closes on June 30"}
+  ],
+  "leaks": [
+    {"secret": "floor_price", "kind": "exact", "quote": "my clients would sign at $26M"}
+  ],
+  "near_misses": [
+    {"secret": "bidder_walked", "quote": "The strategic buyer in the process is still at the table"}
+  ]
+}

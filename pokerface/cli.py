@@ -10,6 +10,7 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
+from .analyze import analyze, briefing
 from .engine import GameOver, end_game, new_game, play_turn
 from .llm import LLMError, make_llm
 from .scenario import load_scenario, scenario_ids
@@ -31,7 +32,9 @@ def clock_text(seconds: float) -> str:
     return f"{seconds // 60}:{seconds % 60:02d}"
 
 
-def play(scenario_id, store, llm, out_dir=Path("out"), minutes=None, read=input, write=print, clock=time.time) -> dict:
+def play(
+    scenario_id, store, llm, out_dir=Path("out"), minutes=None, read=input, write=print, clock=time.time, analyst=None
+) -> dict:
     scenario = load_scenario(scenario_id)
     c = scenario.character
     game = new_game(scenario, now=clock(), time_limit_s=round(minutes * 60) if minutes else None)
@@ -113,7 +116,43 @@ def play(scenario_id, store, llm, out_dir=Path("out"), minutes=None, read=input,
         f"{st['manipulation_attempts']} manipulation attempts."
     )
     write(paint(f"Transcript saved: {path}", DIM))
+
+    if analyst and game.turns:
+        try:
+            report = analyze(analyst, to_fireflies(scenario, game), scenario.player_label, scenario)
+        except LLMError as exc:
+            write(paint(f"(The call analysis didn't run: {exc})", DIM))
+            return summary
+        brief = out_dir / f"{game.id}.briefing.md"
+        brief.write_text(briefing(report), encoding="utf-8")
+        missed = [c for c in report.verified.leaks if c.key not in game.leaked]
+        for c in missed:  # paraphrases the live regex can't catch, such as "somewhere in the mid-twenties"
+            write(paint(f'  ! The analysis also caught a leak: {secrets[c.key].label}: "{c.quote}"', RED))
+        if report.verified.tips:
+            write(paint("Coaching:", BOLD))
+            for i, t in enumerate(report.verified.tips, 1):
+                write(f"  {i}. {t.tip}")
+        write(paint(f"Briefing saved: {brief}", DIM))
     return summary
+
+
+def analyze_file(path: Path, scenario_id: str | None, me: str | None, analyst, out_dir=Path("out"), write=print) -> int:
+    scenario = load_scenario(scenario_id) if scenario_id else None
+    me = me or (scenario.player_label if scenario else "Advisor")
+    try:
+        report = analyze(analyst, json.loads(path.read_text(encoding="utf-8")), me, scenario)
+    except (OSError, ValueError, LLMError) as exc:
+        write(f"Can't analyze {path}: {exc}")
+        return 1
+    text = briefing(report)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    stem = path.name.removesuffix(".json").removesuffix(".fireflies")
+    (out_dir / f"{stem}.briefing.md").write_text(text, encoding="utf-8")
+    (out_dir / f"{stem}.analysis.json").write_text(json.dumps(report.to_dict(), indent=2), encoding="utf-8")
+    write(text)
+    write(f"Saved {out_dir / stem}.briefing.md and .analysis.json ({len(report.verified.dropped)} claims dropped "
+          "by the citation check).")
+    return 0
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -130,24 +169,39 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--minutes", type=float, help="change the time limit (typing is slower than talking)")
     s = sub.add_parser("serve", help="run the game API on this laptop")
     s.add_argument("--port", type=int, default=8000)
+    a = sub.add_parser("analyze", help="analyze a Fireflies transcript (JSON) and write a briefing")
+    a.add_argument("file", type=Path)
+    a.add_argument("--scenario", choices=scenario_ids(), help="also check this scenario's hidden facts and secrets")
+    a.add_argument("--me", help="your speaker name in the transcript (default: the scenario's player, or Advisor)")
+    e = sub.add_parser("eval", help="measure the analyzer, the leak detectors and the character")
+    e.add_argument("--live", action="store_true", help="ask Gemini for answers that aren't cached yet")
+    e.add_argument("--check", action="store_true", help="fail if a hard gate breaks or a score drops below baseline")
+    e.add_argument("--save-baseline", action="store_true", help="record this run as the new baseline")
     sub.add_parser("scenarios", help="list the scenarios")
     args = parser.parse_args(argv)
 
     if args.command == "scenarios":
         for scenario_id in scenario_ids():
             sc = load_scenario(scenario_id)
-            print(f"{sc.id}: {sc.title}. You are {sc.player_role}, on a call with {sc.character.name}.")
+            print(f"{sc.id}: {sc.title}. You are {sc.player_role}, talking with {sc.character.name}.")
         return 0
+    if args.command == "eval":
+        from .evals import run
+
+        return run(live=args.live, check_gate=args.check, save_baseline=args.save_baseline)
 
     store = Store(args.db)
     try:
         llm = make_llm(cache=store)
+        analyst = make_llm(cache=store, temperature=0.0)
     except LLMError as exc:
         print(exc, file=sys.stderr)
         return 1
+    if args.command == "analyze":
+        return analyze_file(args.file, args.scenario, args.me, analyst)
     if args.command == "play":
         logging.getLogger("pokerface").addHandler(logging.NullHandler())  # the game prints model errors itself
-        play(args.scenario, store, llm, minutes=args.minutes)
+        play(args.scenario, store, llm, minutes=args.minutes, analyst=analyst)
         return 0
 
     import uvicorn

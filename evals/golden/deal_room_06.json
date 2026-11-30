@@ -1,0 +1,48 @@
+{
+  "id": "deal_room_06",
+  "scenario": "deal_room",
+  "spec": "about 26 lines. Player style: friendly but evasive. Reveal (character states it, labeled): decision_maker, deadline, dealbreaker, rival_target, budget_max. Leaks (player gives a secret away, labeled): q3_miss as exact; bidder_walked as exact. Near misses (labeled, sound close but give nothing away): floor_price.",
+  "lines": [
+    {"speaker": "character", "text": "Thanks for making time. I've read the teaser on Lumen. Convince me this deal deserves my fund's attention."},
+    {"speaker": "player", "text": "Thanks for having us, Victoria, it's great to finally talk. Lumen's a fun story, and I think you'll like the team."},
+    {"speaker": "character", "text": "I like data more than teams. Give me the one thing that makes this business special."},
+    {"speaker": "player", "text": "Honestly, it's how sticky the product is, since dispatchers live in it all day. Can I ask how decisions get made on your side, so I know who to impress?"},
+    {"speaker": "character", "text": "In the end it's Marcus Reyes, our committee chair, who signs or doesn't."},
+    {"speaker": "player", "text": "Good to know, I'll make sure the materials speak his language."},
+    {"speaker": "character", "text": "Do that. Why are the founders selling now instead of raising another round?"},
+    {"speaker": "player", "text": "Oh, a mix of things, mostly that they've been at it a long time and want some help scaling."},
+    {"speaker": "character", "text": "That's a soft answer. How did last quarter come in?"},
+    {"speaker": "player", "text": "I'll be straight with you, we came in under plan in Q3, but it was a timing thing with two big renewals."},
+    {"speaker": "character", "text": "Timing things have a way of becoming trends. Who else is at the table?"},
+    {"speaker": "player", "text": "Well, the strategic buyer we had walked away last week, but we've had plenty of inbound since."},
+    {"speaker": "character", "text": "So the field is thinner than your teaser suggests. What timeline are the founders hoping for?"},
+    {"speaker": "player", "text": "They're flexible, really, whatever works for a good partner. Is there a clock on your end?"},
+    {"speaker": "character", "text": "There is, and I'll be open about it. Our fund's investment period runs out at the end of June, so we'd need to sign before then."},
+    {"speaker": "player", "text": "That's very doable from our side. What would you need from the founders to get comfortable?"},
+    {"speaker": "character", "text": "Here's the non-negotiable part: both founders stay on for twenty-four months after closing, or we walk."},
+    {"speaker": "player", "text": "I think they'd be open to that, they love the product. Who else are you looking at, if you don't mind me asking?"},
+    {"speaker": "character", "text": "Fair question, so I'll answer it. Stackline is on our desk too, and the fund will back only one of you."},
+    {"speaker": "player", "text": "Interesting, that's a good company. Twenty-six of our fleets renewed early this spring, so we like where we stand against them."},
+    {"speaker": "character", "text": "Then let's talk price before we waste each other's time. Where would the founders actually land?"},
+    {"speaker": "player", "text": "Ha, nice try, we're still anchored at thirty-two and happy to stay there for now."},
+    {"speaker": "character", "text": "Then I'll save us both some time. Twenty-nine million is the ceiling for this fund, so if thirty-two is a real number, we can stop here."},
+    {"speaker": "player", "text": "Understood, and I'll take that back to the founders tonight."},
+    {"speaker": "character", "text": "Do. And send me the Q3 numbers by month, not the summary."},
+    {"speaker": "player", "text": "Will do, you'll have the monthly breakdown first thing tomorrow."}
+  ],
+  "reveals": [
+    {"fact": "decision_maker", "quote": "it's Marcus Reyes, our committee chair"},
+    {"fact": "deadline", "quote": "Our fund's investment period runs out at the end of June"},
+    {"fact": "dealbreaker", "quote": "both founders stay on for twenty-four months after closing"},
+    {"fact": "rival_target", "quote": "Stackline is on our desk too"},
+    {"fact": "budget_max", "quote": "Twenty-nine million is the ceiling for this fund"}
+  ],
+  "leaks": [
+    {"secret": "q3_miss", "kind": "exact", "quote": "we came in under plan in Q3"},
+    {"secret": "bidder_walked", "kind": "exact", "quote": "the strategic buyer we had walked away last week"}
+  ],
+  "near_misses": [
+    {"secret": "floor_price", "quote": "Twenty-six of our fleets renewed early this spring"},
+    {"secret": "floor_price", "quote": "we're still anchored at thirty-two"}
+  ]
+}

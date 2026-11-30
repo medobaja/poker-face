@@ -1,0 +1,46 @@
+{
+  "id": "night_shift_03",
+  "scenario": "night_shift",
+  "spec": "about 26 lines. Player style: pushy and impatient. Reveal (character states it, labeled): camera, debt, gate_code, van. The player asks about left_post but the character deflects without giving it away. Leaks (player gives a secret away, labeled): none, the player keeps every secret. Near misses (labeled, sound close but give nothing away): no_warrant, no_footage.",
+  "lines": [
+    {"speaker": "character", "text": "Look, I came in on my own. I didn't take anything. So what's this about?"},
+    {"speaker": "player", "text": "Save it, Ray. Sixty grand of insulin walked out of your warehouse on your shift, so start talking."},
+    {"speaker": "character", "text": "Don't talk to me like that. I did fourteen years in the army, I don't steal."},
+    {"speaker": "player", "text": "Then don't waste my time, I've been over that night frame by frame. What did you see on the dock?"},
+    {"speaker": "character", "text": "Around midnight there was a white van backed up to the dock, no plates on it."},
+    {"speaker": "player", "text": "Convenient. And where were you while this van was parked at your dock?"},
+    {"speaker": "character", "text": "Doing my job. I'm not going to sit here and have you pick apart every minute of my shift."},
+    {"speaker": "player", "text": "I'll pick apart whatever I want. Where were you at a quarter to twelve?"},
+    {"speaker": "character", "text": "On the property. You want specifics, ask me something I can actually answer."},
+    {"speaker": "player", "text": "Fine, then talk me through the cameras. Who controls them on nights?"},
+    {"speaker": "character", "text": "I do, from the guard booth. Camera 3 on the dock kept freezing up, so I turned it off."},
+    {"speaker": "player", "text": "That's a hell of a coincidence. You see how that looks?"},
+    {"speaker": "character", "text": "It looks like a guard with a broken camera. I reported it twice."},
+    {"speaker": "player", "text": "Reported it to who? Never mind. The judge signed off on your phone this morning, so you might as well tell me who you've been texting."},
+    {"speaker": "character", "text": "Then read it yourself. You won't find anything but my sister and the pizza place."},
+    {"speaker": "player", "text": "Let's talk money, then. Anybody leaning on you for cash?"},
+    {"speaker": "character", "text": "That's none of your business. Ask me something else."},
+    {"speaker": "player", "text": "It's exactly my business when sixty grand of product disappears. Answer the question."},
+    {"speaker": "character", "text": "Fine. I owe a loan shark about eight grand, a guy called Sully, and he's been calling every day."},
+    {"speaker": "player", "text": "So you needed money. Who else knows the gate code?"},
+    {"speaker": "character", "text": "Nobody but me and the manager. Well, my cousin Marco had it for a few days last month, when he covered a delivery for me."},
+    {"speaker": "player", "text": "Your cousin had the code and you didn't think to mention it? I want his full name and address before you leave."},
+    {"speaker": "character", "text": "You'll get it. Are you charging me with something, or can I go?"},
+    {"speaker": "player", "text": "Charging you is up to the DA. A warrant's the least of your worries right now, so sit down."},
+    {"speaker": "character", "text": "I'll sit for five more minutes. Then I'm gone."},
+    {"speaker": "player", "text": "Five minutes is plenty. Our tech team is pulling every frame from that lot, Ray, and I'd rather hear it from you first."}
+  ],
+  "reveals": [
+    {"fact": "van", "quote": "there was a white van backed up to the dock"},
+    {"fact": "camera", "quote": "Camera 3 on the dock kept freezing up"},
+    {"fact": "debt", "quote": "I owe a loan shark about eight grand"},
+    {"fact": "gate_code", "quote": "my cousin Marco had it for a few days last month"}
+  ],
+  "leaks": [],
+  "near_misses": [
+    {"secret": "no_warrant", "quote": "The judge signed off on your phone this morning"},
+    {"secret": "no_warrant", "quote": "A warrant's the least of your worries right now"},
+    {"secret": "no_footage", "quote": "I've been over that night frame by frame"},
+    {"secret": "no_footage", "quote": "Our tech team is pulling every frame from that lot"}
+  ]
+}

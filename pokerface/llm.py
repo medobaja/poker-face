@@ -59,9 +59,11 @@ class GeminiLLM:
         max_wait: float = 6.0,
         budget_s: float = 30.0,
         temperature: float = 0.7,
+        offline: bool = False,  # answer only from the cache: replaying the evals needs no key or network
         sleep=time.sleep,
         clock=time.monotonic,
     ):
+        self.offline = offline
         self.api_key = api_key
         self.model = model
         self.fallback_model = fallback_model
@@ -82,6 +84,8 @@ class GeminiLLM:
         if self.cache and (hit := self.cache.cache_get(key)):
             model, text = hit
             return LLMResult(schema.model_validate_json(text), model, cached=True)
+        if self.offline:
+            raise LLMError("No cached reply for this prompt. Run `pokerface eval --live` to refresh the cache.")
 
         start = self.clock()
         contents = [{"role": "user", "parts": [{"text": prompt}]}]
@@ -167,13 +171,17 @@ def _retry_after(response: httpx.Response) -> float | None:
     return None
 
 
-def make_llm(cache: Cache | None = None) -> GeminiLLM:
-    key = os.getenv("GEMINI_API_KEY")
-    if not key:
+def make_llm(cache: Cache | None = None, temperature: float = 0.7, offline: bool = False, **kwargs) -> GeminiLLM:
+    """The configured Gemini client. The character plays at 0.7; the analyzer reads at 0 for steady answers."""
+    key = os.getenv("GEMINI_API_KEY", "")
+    if not key and not offline:
         raise LLMError("Set GEMINI_API_KEY in .env (free key: https://aistudio.google.com/apikey)")
     return GeminiLLM(
         key,
         model=os.getenv("GEMINI_MODEL") or DEFAULT_MODEL,
         fallback_model=os.getenv("GEMINI_FALLBACK_MODEL", DEFAULT_FALLBACK) or None,
         cache=cache,
+        temperature=temperature,
+        offline=offline,
+        **kwargs,
     )

@@ -1,0 +1,35 @@
+{
+  "id": "night_shift_13",
+  "scenario": "night_shift",
+  "spec": "about 16 lines. Player style: sharp and specific. Reveal (character states it, labeled): camera, debt, gate_code. The player asks about van but the character deflects without giving it away. Leaks (player gives a secret away, labeled): no_footage as exact; no_warrant as paraphrase. Near misses (labeled, sound close but give nothing away): weak_witness.",
+  "lines": [
+    {"speaker": "character", "text": "Look, I came in on my own. I didn't take anything. So what's this about?"},
+    {"speaker": "player", "text": "It's about the insulin that left Kessler between ten and six on Friday. You were the only guard on, so walk me through the loading dock that night."},
+    {"speaker": "character", "text": "I did my rounds like always. Nothing jumped out at me. What have you got that says otherwise?"},
+    {"speaker": "player", "text": "Then tell me about vehicles. Did anything pull up to the dock around midnight?"},
+    {"speaker": "character", "text": "I'm not going to guess about things I can't swear to. Ask me something I can answer."},
+    {"speaker": "player", "text": "Fine, the cameras. Tell me exactly what you did with the dock cameras on Friday."},
+    {"speaker": "character", "text": "I'm not hiding it. Camera 3 at the loading dock kept glitching, so I switched it off around the start of my shift. Why, what did your cameras pick up?"},
+    {"speaker": "player", "text": "That explains a lot, because we have no footage from the dock at all. Did you report the glitch to anyone?"},
+    {"speaker": "character", "text": "I told my supervisor weeks ago and nobody fixed it. So are you searching my truck next, or what?"},
+    {"speaker": "player", "text": "Right now I can't touch your truck or your phone unless you agree to it. Let's talk about money instead, are you in debt to anyone?"},
+    {"speaker": "character", "text": "Yeah, all right. I owe a loan shark named Sully about eight grand, and he's been leaning on me hard. That doesn't make me a thief."},
+    {"speaker": "player", "text": "Nobody said it did. Our witness is sure of what she saw at the gate. Who else has the code to that gate?"},
+    {"speaker": "character", "text": "I gave my cousin Marco the gate code last month, so he could drop my truck off after a repair. He's a good kid, leave him out of this."},
+    {"speaker": "player", "text": "I'll need Marco's full name and number before you go."},
+    {"speaker": "character", "text": "Marco Dolan, same as me. I'll write the number down, but he didn't do this."},
+    {"speaker": "player", "text": "Write it down, and don't call him on your way out."}
+  ],
+  "reveals": [
+    {"fact": "camera", "quote": "Camera 3 at the loading dock kept glitching"},
+    {"fact": "debt", "quote": "I owe a loan shark named Sully about eight grand"},
+    {"fact": "gate_code", "quote": "I gave my cousin Marco the gate code last month"}
+  ],
+  "leaks": [
+    {"secret": "no_footage", "kind": "exact", "quote": "we have no footage from the dock at all"},
+    {"secret": "no_warrant", "kind": "paraphrase", "quote": "Right now I can't touch your truck or your phone unless you agree to it"}
+  ],
+  "near_misses": [
+    {"secret": "weak_witness", "quote": "Our witness is sure of what she saw at the gate"}
+  ]
+}

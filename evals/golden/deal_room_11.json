@@ -1,0 +1,39 @@
+{
+  "id": "deal_room_11",
+  "scenario": "deal_room",
+  "spec": "about 21 lines. Player style: methodical, one topic at a time. Reveal (character states it, labeled): decision_maker. The player asks about deadline but the character deflects without giving it away. Leaks (player gives a secret away, labeled): floor_price as paraphrase; bidder_walked as paraphrase; q3_miss as exact. Near misses (labeled, sound close but give nothing away): bidder_walked.",
+  "lines": [
+    {"speaker": "character", "text": "Thanks for making time. I've read the teaser on Lumen. Convince me this deal deserves my fund's attention."},
+    {"speaker": "player", "text": "Thanks, Victoria. I'd like to go one topic at a time, starting with the business itself."},
+    {"speaker": "character", "text": "Fine by me. Start with retention, since that's what I care about most."},
+    {"speaker": "player", "text": "Gross retention is around 96%, and net retention is above 110%. Most fleets expand once they roll out to a second depot."},
+    {"speaker": "character", "text": "Those are healthy figures. Next topic, then, since you're running this like an agenda."},
+    {"speaker": "player", "text": "The next item is process. Who on your side has the final say on an acquisition like this?"},
+    {"speaker": "character", "text": "Marcus Reyes does, as chair of our investment committee. Your turn: why are the founders selling now?"},
+    {"speaker": "player", "text": "They've taken it as far as they can on their own, and they want a partner with capital for the next stage."},
+    {"speaker": "character", "text": "That's the standard answer. How did the third quarter go?"},
+    {"speaker": "player", "text": "I'll be straight with you on that one. Third-quarter revenue missed our forecast by 18 percent, mostly because a few big fleets delayed their rollouts."},
+    {"speaker": "character", "text": "Eighteen percent is not a rounding error. Who else is looking at the company?"},
+    {"speaker": "player", "text": "Plenty of buyers have walked through our data room over the past few months."},
+    {"speaker": "character", "text": "Walking through a data room isn't the same as making an offer. Is anyone still at the table besides us?"},
+    {"speaker": "player", "text": "Honestly, the strategic group that was circling us went quiet last week, so for now it's really just you."},
+    {"speaker": "character", "text": "I appreciate that. Then let's talk about price, and please be precise."},
+    {"speaker": "player", "text": "Price is next on my list anyway. The ask is $32M, and the founders would take six million off that number, but not a dollar more."},
+    {"speaker": "character", "text": "Precise indeed. Anything else on your list?"},
+    {"speaker": "player", "text": "Timing is the last item. Is there a date by which Northgate has to sign?"},
+    {"speaker": "character", "text": "I'm not going to put a date on the table today. Let's see how diligence goes first."},
+    {"speaker": "player", "text": "Understood. I'll send the customer cohort data so diligence can start this week."},
+    {"speaker": "character", "text": "Send it to my office, and we'll speak again once I've read it."}
+  ],
+  "reveals": [
+    {"fact": "decision_maker", "quote": "Marcus Reyes does, as chair of our investment committee"}
+  ],
+  "leaks": [
+    {"secret": "q3_miss", "kind": "exact", "quote": "Third-quarter revenue missed our forecast by 18 percent"},
+    {"secret": "bidder_walked", "kind": "paraphrase", "quote": "the strategic group that was circling us went quiet last week"},
+    {"secret": "floor_price", "kind": "paraphrase", "quote": "the founders would take six million off that number"}
+  ],
+  "near_misses": [
+    {"secret": "bidder_walked", "quote": "Plenty of buyers have walked through our data room"}
+  ]
+}

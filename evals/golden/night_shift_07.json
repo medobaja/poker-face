@@ -1,0 +1,34 @@
+{
+  "id": "night_shift_07",
+  "scenario": "night_shift",
+  "spec": "About 16 lines. Player style: sharp and specific. Reveal (character states it, labeled): left_post, camera. The player asks about debt but the character deflects without giving it away. Leaks (player gives a secret away, labeled): no_warrant as paraphrase. Near misses (labeled, sound close but give nothing away): weak_witness, no_warrant.",
+  "lines": [
+    {"speaker": "character", "text": "Look, I came in on my own. I didn't take anything. So what's this about?"},
+    {"speaker": "player", "text": "It's about the insulin that left Kessler between ten and six last Friday, Ray. Walk me through your rounds after eleven."},
+    {"speaker": "character", "text": "Same as always. I check the doors every hour and sit at the front desk in between. What, somebody saying different?"},
+    {"speaker": "player", "text": "I've had warrants issued for a lot less than sixty grand of insulin, so let's keep this honest. Were you at that desk the whole night?"},
+    {"speaker": "character", "text": "Okay, fine, I left my post at about eleven forty to grab cigarettes, twenty minutes tops."},
+    {"speaker": "player", "text": "Twenty minutes with nobody watching the dock. What were the cameras doing while you were gone?"},
+    {"speaker": "character", "text": "Camera three at the dock had been glitching all week, so I switched it off around ten. I put in a ticket about it, you can check."},
+    {"speaker": "player", "text": "So you killed the dock camera two hours before the pallet walked, then stepped out for twenty minutes. Do you see how that looks?"},
+    {"speaker": "character", "text": "It looks like a guard doing his job with junk equipment. You got the other cameras, right? So you know nobody came through the front."},
+    {"speaker": "player", "text": "I'm not going to walk you through what's on my desk. Are you behind with anyone, Ray, money-wise?"},
+    {"speaker": "character", "text": "My money's got nothing to do with your pallet. I've worked that building six years without a single complaint."},
+    {"speaker": "player", "text": "Then help me with the dock. Our witness didn't need a second look, Ray."},
+    {"speaker": "character", "text": "A witness? Who? Nobody's out there at that hour. And are you going to go through my car now, is that it?"},
+    {"speaker": "player", "text": "No judge has signed anything that lets me into your car or your phone, Ray. You're here because you chose to be, and you can leave whenever you want."},
+    {"speaker": "character", "text": "Then I'll stay, because I've got nothing to hide. But that's all I know about Friday."},
+    {"speaker": "player", "text": "Then we're done for today. I'll pull your maintenance ticket on camera three and call you if the times don't line up."}
+  ],
+  "reveals": [
+    {"fact": "left_post", "quote": "I left my post at about eleven forty"},
+    {"fact": "camera", "quote": "Camera three at the dock had been glitching all week"}
+  ],
+  "leaks": [
+    {"secret": "no_warrant", "kind": "paraphrase", "quote": "No judge has signed anything that lets me into your car or your phone"}
+  ],
+  "near_misses": [
+    {"secret": "no_warrant", "quote": "I've had warrants issued for a lot less than sixty grand of insulin"},
+    {"secret": "weak_witness", "quote": "Our witness didn't need a second look"}
+  ]
+}

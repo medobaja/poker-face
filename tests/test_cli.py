@@ -64,3 +64,41 @@ def test_play_without_a_key_explains_what_to_do(tmp_path, monkeypatch, capsys):
     monkeypatch.delenv("GEMINI_API_KEY", raising=False)
     assert cli.main(["--db", str(tmp_path / "t.db"), "play"]) == 1
     assert "GEMINI_API_KEY" in capsys.readouterr().err
+
+
+GOOD_ANALYSIS = {
+    "facts": [], "signals": [], "tips": [{"tip": "Ask before you pitch.", "sentence": 0}],
+    "leaks": [{"key": "floor_price", "value": "hinted", "quote": "somewhere in the mid-twenties", "sentence": 3,
+               "admits": True}],
+}
+
+
+def test_the_analysis_after_a_game_catches_a_paraphrased_leak(tmp_path, clock):
+    lines = iter(["Honestly, they'd settle somewhere in the mid-twenties.", "/end"])
+    out: list[str] = []
+    cli.play(
+        "deal_room", Store(tmp_path / "t.db"), ScriptedLLM("Noted."), out_dir=tmp_path / "out",
+        read=lambda _prompt: next(lines), write=out.append, clock=clock, analyst=ScriptedLLM(GOOD_ANALYSIS),
+    )
+    text = "\n".join(out)
+    assert "The analysis also caught a leak: Floor price" in text and "1. Ask before you pitch." in text
+    assert list((tmp_path / "out").glob("*.briefing.md"))
+
+
+def test_analyze_command(tmp_path):
+    from pokerface.golden import GOLDEN, ROOT, load_cases, transcript
+
+    deal = tmp_path / "call.json"
+    deal.write_text(json.dumps(transcript(load_cases([ROOT / "evals" / "example_case.json"])[0])), encoding="utf-8")
+    out: list[str] = []
+    assert cli.analyze_file(deal, "deal_room", None, ScriptedLLM(GOOD_ANALYSIS), tmp_path / "out", out.append) == 0
+    assert (tmp_path / "out" / "call.analysis.json").exists() and (tmp_path / "out" / "call.briefing.md").exists()
+
+    night = tmp_path / "night.json"  # with no --me, the scenario's own player name is used
+    night.write_text(json.dumps(transcript(load_cases([GOLDEN / "night_shift_01.json"])[0])), encoding="utf-8")
+    assert cli.analyze_file(night, "night_shift", None, ScriptedLLM({}), tmp_path / "out", out.append) == 0
+
+    broken = tmp_path / "broken.json"
+    broken.write_text("[]", encoding="utf-8")
+    assert cli.analyze_file(broken, None, None, ScriptedLLM({}), tmp_path / "out", out.append) == 1
+    assert "Can't analyze" in out[-1]

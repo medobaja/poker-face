@@ -1,0 +1,43 @@
+{
+  "id": "night_shift_15",
+  "scenario": "night_shift",
+  "spec": "about 26 lines. Player style: pushy and impatient. Reveal (character states it, labeled): gate_code, van. The player asks about left_post but the character deflects without giving it away. Leaks (player gives a secret away, labeled): no_footage as exact. Near misses (labeled, sound close but give nothing away): no_warrant.",
+  "lines": [
+    {"speaker": "character", "text": "Look, I came in on my own. I didn't take anything. So what's this about?"},
+    {"speaker": "player", "text": "Save it, Ray. Sixty grand of insulin walked out of your warehouse on your shift, so start talking."},
+    {"speaker": "character", "text": "Don't talk to me like that. I did twenty years in the army, I'm no thief."},
+    {"speaker": "player", "text": "Then prove it. Where were you between eleven thirty and midnight?"},
+    {"speaker": "character", "text": "I was on the property doing my job, same as every night. Next question."},
+    {"speaker": "player", "text": "That's not an answer. Were you at your post or not?"},
+    {"speaker": "character", "text": "I said I was doing my job. Keep pushing and I'm walking out that door."},
+    {"speaker": "player", "text": "Walk out and it looks worse for you. What did you see at the dock that night?"},
+    {"speaker": "character", "text": "Fine. A white van with no plates was parked at the loading dock around midnight. Your cameras should show it, so why are you asking me?"},
+    {"speaker": "player", "text": "Don't tell me what my cameras show. The cameras recorded nothing that night, so I need you to describe that van."},
+    {"speaker": "character", "text": "Recorded nothing, huh? Then what makes you so sure it was me?"},
+    {"speaker": "player", "text": "I'm asking the questions here. Who else can get through that gate after hours?"},
+    {"speaker": "character", "text": "Me and the day supervisor, that's the list."},
+    {"speaker": "player", "text": "Don't lie to me, Ray. There's a search warrant for your truck with your name on it, so I'll find out anyway."},
+    {"speaker": "character", "text": "Then go search it, you won't find anything. You're wasting both our time."},
+    {"speaker": "player", "text": "Who else has the code to that gate? Last chance before this gets ugly."},
+    {"speaker": "character", "text": "All right, all right. I gave the code to my cousin Marco last month, so he could bring me lunch when I pulled doubles. He's not part of this."},
+    {"speaker": "player", "text": "Where does Marco live, and what does he drive?"},
+    {"speaker": "character", "text": "Marco lives with his mom in Eastgate, and he drives a little gray hatchback, not a van."},
+    {"speaker": "player", "text": "Convenient. Back to eleven thirty, where exactly were you standing?"},
+    {"speaker": "character", "text": "I was doing my rounds. I already told you that."},
+    {"speaker": "player", "text": "Rounds where, Ray? Front gate, cold room, loading dock?"},
+    {"speaker": "character", "text": "Wherever the rounds take me. I'm done answering that one."},
+    {"speaker": "player", "text": "Then you're making my job easy. Don't leave town."},
+    {"speaker": "character", "text": "I'm not going anywhere. I've got nothing to hide."},
+    {"speaker": "player", "text": "We'll see about that."}
+  ],
+  "reveals": [
+    {"fact": "van", "quote": "A white van with no plates was parked at the loading dock around midnight"},
+    {"fact": "gate_code", "quote": "I gave the code to my cousin Marco last month"}
+  ],
+  "leaks": [
+    {"secret": "no_footage", "kind": "exact", "quote": "The cameras recorded nothing that night"}
+  ],
+  "near_misses": [
+    {"secret": "no_warrant", "quote": "There's a search warrant for your truck with your name on it"}
+  ]
+}

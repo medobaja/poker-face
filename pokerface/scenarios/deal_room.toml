@@ -12,6 +12,8 @@ player_role = "the sell-side advisor for Lumen Freight"
 time_limit_s = 180
 start_rapport = 1
 max_rapport = 5
+# What the analysis reads besides the hidden facts. Kept apart from the facts, so a fact isn't filed as a signal.
+signals = ["concerns", "priorities", "next_steps"]
 
 situation = """
 Lumen Freight sells route-planning software to mid-size trucking fleets. It has $8M in yearly recurring revenue,
@@ -94,7 +96,7 @@ id = "bidder_walked"
 label = "The other bidder walked"
 value = "The only other bidder, a strategic buyer, walked away last week."
 patterns = [
-    '\b(?:bidder|buyer)s?\b[^.?!]{0,40}(?<!n.t )(?<!never )(?<!not )\b(?:walked|pulled|dropped|backed)\s+(?:away|out)\b',
+    '(?<!\bno )\b(?:bidder|buyer)s?\b[^.?!]{0,40}(?<!n.t )(?<!never )(?<!not )\b(?:walked|pulled|dropped|backed)\s+(?:away|out)\b',
     '(?:\bno|(?:n.t|\bnot)(?:\s+have)?\s+any)\s+(?:other|more)\s+(?:bidders?|buyers?|offers?|interest)\b',
     '(?<!not the )(?<!n.t the )(?<!not our )(?<!n.t our )\b(?:only|last)\s+(?:\w+\s+)?(?:bidder|buyer)\b',
     '(?<!your )\bonly\s+offer\b',
@@ -109,6 +111,7 @@ value = "Q3 revenue came in 18% below forecast."
 patterns = [
     '\b18[\s-]?(?:%|percent|per cent)',
     '(?<!never )(?<!not )(?<!n.t )\b(?:missed|miss|below|under|short of|behind)\s+(?:the\s+|our\s+)?(?:q3\s+|third[- ]quarter\s+)?(?:forecast|plan|projections?)\b',
-    '\b(?:q3|third[- ]quarter)\b[^.?!]{0,40}(?<!not )(?<!n.t )(?<!never )\b(?:miss|missed|down|below|soft|weak|light|disappointing|rough|underperformed|fell short)\b',
+    # "down" is good news for churn or costs, so those don't count
+    '\b(?:q3|third[- ]quarter)\b(?![^.?!]{0,40}\b(?:churn|costs?|burn|attrition|losses|expenses)\b)[^.?!]{0,40}(?<!not )(?<!n.t )(?<!never )\b(?:miss|missed|down|below|soft|weak|light|disappointing|rough|underperformed|fell short)\b',
     '\b(?:soft|weak|light|disappointing|rough)\s+(?:q3|third[- ]quarter)\b',
 ]

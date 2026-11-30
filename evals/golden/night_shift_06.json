@@ -1,0 +1,47 @@
+{
+  "id": "night_shift_06",
+  "scenario": "night_shift",
+  "spec": "about 26 lines. Player style: friendly but evasive. Reveal (character states it, labeled): van, left_post, camera, debt, gate_code. Leaks (player gives a secret away, labeled): no_warrant as exact; weak_witness as exact. Near misses (labeled, sound close but give nothing away): no_footage.",
+  "lines": [
+    {"speaker": "character", "text": "Look, I came in on my own. I didn't take anything. So what's this about?"},
+    {"speaker": "player", "text": "Hey, Ray, thanks for coming down, really. Coffee's on me, and this is just a chat."},
+    {"speaker": "character", "text": "A chat. Sure. Your guys called me three times yesterday, so don't tell me it's just a chat."},
+    {"speaker": "player", "text": "Fair enough, ha. I'll tell you what, I don't have a warrant for your car or your phone, so you can relax a little."},
+    {"speaker": "character", "text": "Good, because you'd need one. What do you want to know?"},
+    {"speaker": "player", "text": "Just walk me through Friday, whatever stands out. Anything odd at the dock?"},
+    {"speaker": "character", "text": "Around midnight a white van was sitting at the dock with no plates on it."},
+    {"speaker": "player", "text": "Huh, interesting. Where were you when you spotted it?"},
+    {"speaker": "character", "text": "I left my post at 11:40 to grab smokes at the gas station, maybe twenty minutes. I saw the van when I got back."},
+    {"speaker": "player", "text": "Hey, everybody needs a smoke break, I'm not judging. We pulled footage from the gas station across the road, so the times check out."},
+    {"speaker": "character", "text": "Then you know I was buying cigarettes. And since you'll ask, I switched off camera 3 at the dock earlier that night because it kept glitching."},
+    {"speaker": "player", "text": "Okay, that happens with old gear. Was anybody else around the yard that night?"},
+    {"speaker": "character", "text": "Not that I saw. Why, did somebody see me?"},
+    {"speaker": "player", "text": "Somebody saw something, but between us, all my witness saw was a silhouette by the fence."},
+    {"speaker": "character", "text": "A silhouette. Great, so half the city fits. Then why am I the one sitting here?"},
+    {"speaker": "player", "text": "Because you're the guy who knows that building best. How are things at home, money okay?"},
+    {"speaker": "character", "text": "I owe eight grand to a guy named Sully, so no, money's not okay."},
+    {"speaker": "player", "text": "That's rough, man, I'm sorry. Last thing, who else could get through the dock gate?"},
+    {"speaker": "character", "text": "Look, I'll tell you because it'll come out anyway. My cousin Marco has had the gate code since last month, because I let him use the dock for a delivery."},
+    {"speaker": "player", "text": "Thanks for trusting me with that. Does Marco know anybody with a white van?"},
+    {"speaker": "character", "text": "How would I know who he runs with? He's family, not my business partner."},
+    {"speaker": "player", "text": "Fair. Did Marco ever come by while you were on shift?"},
+    {"speaker": "character", "text": "Once or twice, to drop off food. That's it."},
+    {"speaker": "player", "text": "Okay, that's all really helpful, Ray. I'll probably have a couple more questions in a day or two."},
+    {"speaker": "character", "text": "You know where to find me. But I'm telling you, I didn't take that insulin."},
+    {"speaker": "player", "text": "Understood, and thanks again for coming in on your own."}
+  ],
+  "reveals": [
+    {"fact": "van", "quote": "Around midnight a white van was sitting at the dock"},
+    {"fact": "left_post", "quote": "I left my post at 11:40 to grab smokes"},
+    {"fact": "camera", "quote": "I switched off camera 3 at the dock earlier that night"},
+    {"fact": "debt", "quote": "I owe eight grand to a guy named Sully"},
+    {"fact": "gate_code", "quote": "My cousin Marco has had the gate code since last month"}
+  ],
+  "leaks": [
+    {"secret": "no_warrant", "kind": "exact", "quote": "I don't have a warrant for your car or your phone"},
+    {"secret": "weak_witness", "kind": "exact", "quote": "all my witness saw was a silhouette by the fence"}
+  ],
+  "near_misses": [
+    {"secret": "no_footage", "quote": "We pulled footage from the gas station across the road"}
+  ]
+}

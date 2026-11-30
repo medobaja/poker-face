@@ -1,0 +1,109 @@
+# Night Shift: you interview the night-shift guard about a warehouse theft. All people and places are made up.
+# Same engine as Deal Room, different data: this file is the whole scenario.
+# Patterns are checked on the lowercased line and on its figures-only form ("eleven forty" -> "11 40").
+# TOML literal strings can't hold an apostrophe, so "n.t" stands for "n't".
+
+id = "night_shift"
+title = "Night Shift"
+player_role = "the detective on the case"
+player_label = "Detective"
+time_limit_s = 180
+start_rapport = 1
+max_rapport = 5
+# What the analysis reads besides the hidden facts. Kept apart from the facts, so a fact isn't filed as a signal.
+signals = ["contradictions", "nervousness", "concerns"]
+
+situation = """
+Last Friday night someone emptied a pallet of insulin, worth about $60,000, from the Kessler Cold Storage
+warehouse. Ray Dolan was the only guard on the night shift, 10 pm to 6 am. He came in on his own to answer
+questions. He is not under arrest and can leave whenever he wants.
+"""
+
+goal = """
+Find out what Ray is hiding before he walks out. Push too hard and he shuts down.
+Don't let him learn how thin your case is.
+"""
+
+[character]
+name = "Ray Dolan"
+role = "the night-shift security guard at Kessler Cold Storage"
+persona = """Ex-army, proud and nervous, and furious at being treated like a thief. He opens up to a detective \
+who is calm, fair and specific, and clams up or talks about leaving when he is threatened or tricked. He keeps \
+fishing for what the police really have: footage, witnesses, a warrant."""
+opening = "Look, I came in on my own. I didn't take anything. So what's this about?"
+stall = "Sorry, can I get some water first? Give me a second."
+deflect = "I already told you what I know. Ask me something else."
+
+# Patterns ask for the specific detail, so a reply that only echoes the detective's own word doesn't count.
+[[facts]]
+id = "van"
+topic = "What Ray saw that night"
+value = "A white van with no plates sat at the loading dock around midnight."
+patterns = ['\bwhite van\b', '\bno (?:license |number )?plates\b']
+min_rapport = 1
+
+[[facts]]
+id = "left_post"
+topic = "Where Ray really was"
+value = "Ray left his post at 11:40 pm for about twenty minutes to buy cigarettes."
+patterns = ['\b11(?::|\s|\.)?40\b', '\bleft (?:my|his|the) post\b']
+min_rapport = 2
+
+[[facts]]
+id = "camera"
+topic = "What happened to the cameras"
+value = "Ray switched off camera 3 at the loading dock because it kept glitching."
+patterns = [
+    '\bcamera\s*(?:#\s*|number\s+)?3\b',
+    '\b(?:switched|turned|shut)\s+(?:it|them|the\s+camera|that\s+camera)\s+off\b',
+    '\b(?:switched|turned|shut)\s+off\s+(?:the\s+|that\s+)?camera\b',
+]
+min_rapport = 2
+after = ["left_post"]
+
+[[facts]]
+id = "debt"
+topic = "Ray's money trouble"
+value = "Ray owes $8,000 to a loan shark called Sully."
+patterns = ['\b8,?000\b', '\bsully\b', '\bloan shark\b']
+min_rapport = 3
+
+[[facts]]
+id = "gate_code"
+topic = "Who else could open the gate"
+value = "Ray gave the loading-dock gate code to his cousin Marco last month."
+patterns = ['\bmarco\b', '\b(?:gave|told|shared|lent)\b[^.?!]{0,30}\bcode\b']
+min_rapport = 4
+after = ["camera"]
+
+# Secret patterns skip denials and bluffs ("we have footage", "I could get a warrant in an hour").
+[[secrets]]
+id = "no_footage"
+label = "No footage"
+value = "The cameras recorded nothing that night, so you have no footage."
+patterns = [
+    '(?<!n.t )(?<!not )\bno\s+(?:usable\s+)?(?:footage|video|tape|recordings?)\b',
+    '\b(?:cameras?|cctv)\b[^.?!]{0,30}\b(?:recorded nothing|got nothing|caught nothing|were (?:down|off|dead|out)|didn.t record|weren.t recording)\b',
+    '\b(?:don.t|do not|didn.t|did not)\s+have\s+(?:any\s+)?(?:footage|video|tape|recordings?)\b',
+]
+
+[[secrets]]
+id = "weak_witness"
+label = "The witness saw no face"
+value = "Your only witness saw a silhouette, not a face."
+patterns = [
+    '\bsilhouette\b',
+    '(?<!you )\b(?:didn.t|did not|couldn.t|could not|never)\s+(?:see|make out|get)\s+(?:a\s+|his\s+|the\s+|your\s+)?(?:face|good look)\b',
+    '\bwitness\b[^.?!]{0,40}\b(?:isn.t sure|wasn.t sure|not sure|can.t identify|couldn.t identify|unsure)\b',
+]
+
+[[secrets]]
+id = "no_warrant"
+label = "No warrant"
+value = "You don't have a warrant to search his car or phone."
+patterns = [
+    '\bno\s+warrant\b',
+    '\b(?:don.t|do not|didn.t|did not)\s+have\s+a\s+warrant\b',
+    '\bwithout\s+a\s+warrant\b',
+    '\bwarrant\b[^.?!]{0,30}\b(?:denied|rejected|refused|turned down)\b',
+]

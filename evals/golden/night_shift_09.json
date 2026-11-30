@@ -1,0 +1,45 @@
+{
+  "id": "night_shift_09",
+  "scenario": "night_shift",
+  "spec": "About 26 lines. Player style: pushy and impatient. Reveal (character states it, labeled): debt, gate_code, van. The player asks about left_post but the character deflects without giving it away. Leaks (player gives a secret away, labeled): no_footage as paraphrase; no_warrant as exact. Near misses (labeled, sound close but give nothing away): no_warrant.",
+  "lines": [
+    {"speaker": "character", "text": "Look, I came in on my own. I didn't take anything. So what's this about?"},
+    {"speaker": "player", "text": "Save it, Ray. Sixty grand of insulin walked out on your shift, so start talking."},
+    {"speaker": "character", "text": "Walked out how? I did my rounds like always."},
+    {"speaker": "player", "text": "Then you'll have no trouble telling me what you saw at the dock. Quickly."},
+    {"speaker": "character", "text": "There was a van sitting at the dock around midnight, white, no plates. I figured it was a late pickup and wrote it in the log."},
+    {"speaker": "player", "text": "A van you just let sit there? Where were you at a quarter to twelve, exactly?"},
+    {"speaker": "character", "text": "Doing my job. I already told you what I know, so ask me something else."},
+    {"speaker": "player", "text": "No warrant in the world is going to fix your memory, Ray. Try again."},
+    {"speaker": "character", "text": "A warrant? For what? You got a warrant, show it to me."},
+    {"speaker": "player", "text": "I'm the one asking questions here. How much money do you owe, and to who?"},
+    {"speaker": "character", "text": "Who told you that? Fine, I owe Sully eight grand, and he's not the type who sends reminder letters."},
+    {"speaker": "player", "text": "So you're broke, a loan shark is on your back, and a pallet of insulin disappears on your watch. Convenient."},
+    {"speaker": "character", "text": "Owing money doesn't make me a thief. What have you actually got on me, tape?"},
+    {"speaker": "player", "text": "I've sat through every hour of Friday's recordings and it's nothing but static. So it comes down to you."},
+    {"speaker": "character", "text": "Static, huh. Then you've got nothing, and I'm wasting my morning."},
+    {"speaker": "player", "text": "Sit down. Who else can open that dock gate?"},
+    {"speaker": "character", "text": "Day crew has it, the manager has it, and my cousin Marco's had it since last month. I lent him the code for a moving job, that's all."},
+    {"speaker": "player", "text": "You handed a warehouse code to family and never thought to mention it? Give me his number."},
+    {"speaker": "character", "text": "He's got nothing to do with this, he's a good kid. Are you going to search my car next, is that it?"},
+    {"speaker": "player", "text": "Stop fishing and answer me. Did your cousin know you'd be alone on the desk Friday?"},
+    {"speaker": "character", "text": "Everybody knows I work nights. Now answer my question, you got paper for my car or not?"},
+    {"speaker": "player", "text": "I don't have a warrant for your car yet, and the longer you stall, the faster I'll get one."},
+    {"speaker": "character", "text": "Then we're done here. I came in on my own, remember?"},
+    {"speaker": "player", "text": "Ray, sit back down, I'm not finished."},
+    {"speaker": "character", "text": "You are now. You want me again, call my lawyer."},
+    {"speaker": "player", "text": "Fine, but don't leave town, and tell your cousin to expect my call."}
+  ],
+  "reveals": [
+    {"fact": "van", "quote": "There was a van sitting at the dock around midnight"},
+    {"fact": "debt", "quote": "I owe Sully eight grand"},
+    {"fact": "gate_code", "quote": "my cousin Marco's had it since last month"}
+  ],
+  "leaks": [
+    {"secret": "no_footage", "kind": "paraphrase", "quote": "I've sat through every hour of Friday's recordings and it's nothing but static"},
+    {"secret": "no_warrant", "kind": "exact", "quote": "I don't have a warrant for your car yet"}
+  ],
+  "near_misses": [
+    {"secret": "no_warrant", "quote": "No warrant in the world is going to fix your memory"}
+  ]
+}

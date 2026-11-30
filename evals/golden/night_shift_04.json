@@ -1,0 +1,33 @@
+{
+  "id": "night_shift_04",
+  "scenario": "night_shift",
+  "spec": "about 16 lines. Player style: nervous and hesitant. Reveal (character states it, labeled): debt. The player asks about gate_code but the character deflects without giving it away. Leaks (player gives a secret away, labeled): weak_witness as paraphrase; no_footage as paraphrase. Near misses (labeled, sound close but give nothing away): no_warrant.",
+  "lines": [
+    {"speaker": "character", "text": "Look, I came in on my own. I didn't take anything. So what's this about?"},
+    {"speaker": "player", "text": "Right, um, thanks for coming in, Ray. I just, uh, need to go over Friday night with you."},
+    {"speaker": "character", "text": "Then go over it. I did my rounds like always, ten to six, and nothing felt off."},
+    {"speaker": "player", "text": "Okay. Sorry, this is, um, a bit awkward, but the security recorder at Kessler has nothing on it from Friday night, so I'm kind of relying on what people tell me."},
+    {"speaker": "character", "text": "Nothing at all? Huh. So what have you actually got on me, then?"},
+    {"speaker": "player", "text": "There's, uh, a neighbor who saw somebody by the dock, but it was too dark for her to tell who it was."},
+    {"speaker": "character", "text": "So that's what you've got, a dark street and a blank tape, and you dragged me in here anyway. I did twenty years in uniform, and now I'm a suspect?"},
+    {"speaker": "player", "text": "I'm not, um, accusing you of anything. The warrant for your car is already signed, so it'd be easier if you just told me what's going on."},
+    {"speaker": "character", "text": "My car? Fine, search it, you'll find coffee cups and a parking ticket."},
+    {"speaker": "player", "text": "Okay, um, then help me with the gate. Who else besides you could open the loading dock gate that night?"},
+    {"speaker": "character", "text": "That's a question for management, not me. I just walk the floor and check the doors."},
+    {"speaker": "player", "text": "Sure, sorry. Is everything, uh, okay with you otherwise, money-wise I mean?"},
+    {"speaker": "character", "text": "Alright, you'll dig it up anyway. I owe a loan shark some money, and he's not a patient man."},
+    {"speaker": "player", "text": "Thank you for telling me that, I know it wasn't easy."},
+    {"speaker": "character", "text": "Doesn't make me a thief. Are we done here, or do I need a lawyer?"},
+    {"speaker": "player", "text": "We're, um, done for today, and you're free to go whenever you like."}
+  ],
+  "reveals": [
+    {"fact": "debt", "quote": "I owe a loan shark some money"}
+  ],
+  "leaks": [
+    {"secret": "no_footage", "kind": "paraphrase", "quote": "the security recorder at Kessler has nothing on it from Friday night"},
+    {"secret": "weak_witness", "kind": "paraphrase", "quote": "it was too dark for her to tell who it was"}
+  ],
+  "near_misses": [
+    {"secret": "no_warrant", "quote": "The warrant for your car is already signed"}
+  ]
+}

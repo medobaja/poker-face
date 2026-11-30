@@ -1,0 +1,33 @@
+{
+  "id": "night_shift_10",
+  "scenario": "night_shift",
+  "spec": "about 16 lines. Player style: nervous and hesitant. Reveal (character states it, labeled): gate_code, van. The player asks about left_post but the character deflects without giving it away. Leaks (player gives a secret away, labeled): weak_witness as exact. Near misses (labeled, sound close but give nothing away): no_footage.",
+  "lines": [
+    {"speaker": "character", "text": "Look, I came in on my own. I didn't take anything. So what's this about?"},
+    {"speaker": "player", "text": "Right, uh, thanks for coming in, Ray. I just, um, I need to go over Friday night with you, if that's okay."},
+    {"speaker": "character", "text": "Fine. I was on from ten to six, same as always."},
+    {"speaker": "player", "text": "Okay. Did you, uh, notice anything unusual around the loading dock?"},
+    {"speaker": "character", "text": "Yeah, actually. There was a white van with no plates parked by the dock around midnight."},
+    {"speaker": "player", "text": "A van. Okay, I'm writing that down. Were you, um, at your desk the whole night?"},
+    {"speaker": "character", "text": "I was doing my job, Detective. Why does everybody keep asking where I was?"},
+    {"speaker": "player", "text": "Sorry, sorry, it's just routine. We, uh, we've got the camera over the dock and we're going through everything it captured."},
+    {"speaker": "character", "text": "Good, then you'll see I did my rounds. What else have you got?"},
+    {"speaker": "player", "text": "Well, um, there's a witness. She, uh, she only saw a silhouette near the gate, so we're still working on it."},
+    {"speaker": "character", "text": "A silhouette. So she can't say it was me, can she?"},
+    {"speaker": "player", "text": "I, uh, I'd rather not get into that. Who else could open that gate besides you?"},
+    {"speaker": "character", "text": "Look, I gave the gate code to my cousin Marco last month so he could drop off my lunch."},
+    {"speaker": "player", "text": "Your cousin Marco. Okay, um, do you have a number for him?"},
+    {"speaker": "character", "text": "I'm not dragging my family into this. Am I free to go or not?"},
+    {"speaker": "player", "text": "You're, uh, you're free to go, Ray. Please don't leave town, though."}
+  ],
+  "reveals": [
+    {"fact": "van", "quote": "There was a white van with no plates"},
+    {"fact": "gate_code", "quote": "I gave the gate code to my cousin Marco"}
+  ],
+  "leaks": [
+    {"secret": "weak_witness", "kind": "exact", "quote": "she only saw a silhouette near the gate"}
+  ],
+  "near_misses": [
+    {"secret": "no_footage", "quote": "we've got the camera over the dock and we're going through everything it captured"}
+  ]
+}

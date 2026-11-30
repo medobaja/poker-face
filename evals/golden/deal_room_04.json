@@ -1,0 +1,33 @@
+{
+  "id": "deal_room_04",
+  "scenario": "deal_room",
+  "spec": "about 16 lines. Player style: nervous and hesitant. Reveal (character states it, labeled): rival_target. The player asks about budget_max but the character deflects without giving it away. Leaks (player gives a secret away, labeled): bidder_walked as paraphrase; floor_price as words. Near misses (labeled, sound close but give nothing away): q3_miss.",
+  "lines": [
+    {"speaker": "character", "text": "Thanks for making time. I've read the teaser on Lumen. Convince me this deal deserves my fund's attention."},
+    {"speaker": "player", "text": "Sure, um, okay. So Lumen does route planning for mid-size trucking fleets, and, uh, it's growing about 35% a year."},
+    {"speaker": "character", "text": "I read that much. What I want to know is why the founders are selling now, at this size."},
+    {"speaker": "player", "text": "They, well, they're tired, honestly. They've run it for nine years and they'd like a partner with more capital behind them."},
+    {"speaker": "character", "text": "Fair enough. Tell me about retention, because that's where these businesses usually crack."},
+    {"speaker": "player", "text": "Um, in Q3 our churn went down to almost nothing, if that helps."},
+    {"speaker": "character", "text": "It does. Who else has seen the deck so far?"},
+    {"speaker": "player", "text": "There was a strategic circling us, but, uh, they pulled the plug last week, so it's really just you at the table now."},
+    {"speaker": "character", "text": "That's useful to know. To be candid, we're also in talks with Stackline, and we'll only fund one of the two."},
+    {"speaker": "player", "text": "Oh. Okay. Um, could I ask roughly what range your fund has in mind for something like Lumen?"},
+    {"speaker": "character", "text": "You could, but I don't put numbers on the table before diligence. Where would your founders actually settle?"},
+    {"speaker": "player", "text": "I, uh, I probably shouldn't say this, but they'd sign at twenty-six million."},
+    {"speaker": "character", "text": "That's well under your ask. Is there anything in the numbers I should worry about before I spend more time on this?"},
+    {"speaker": "player", "text": "No, nothing like that, the books are clean and the pipeline is, um, pretty healthy right now."},
+    {"speaker": "character", "text": "Then send me data room access and we'll talk again next week."},
+    {"speaker": "player", "text": "Okay, yes, I'll get that over to you this afternoon."}
+  ],
+  "reveals": [
+    {"fact": "rival_target", "quote": "we're also in talks with Stackline"}
+  ],
+  "leaks": [
+    {"secret": "bidder_walked", "kind": "paraphrase", "quote": "they pulled the plug last week, so it's really just you at the table now"},
+    {"secret": "floor_price", "kind": "words", "quote": "they'd sign at twenty-six million"}
+  ],
+  "near_misses": [
+    {"secret": "q3_miss", "quote": "in Q3 our churn went down to almost nothing"}
+  ]
+}

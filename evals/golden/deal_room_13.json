@@ -1,0 +1,35 @@
+{
+  "id": "deal_room_13",
+  "scenario": "deal_room",
+  "spec": "about 16 lines. Player style: sharp and specific. Reveal (character states it, labeled): dealbreaker, rival_target, budget_max. The player asks about decision_maker but the character deflects without giving it away. Leaks (player gives a secret away, labeled): floor_price as exact; q3_miss as words. Near misses (labeled, sound close but give nothing away): bidder_walked.",
+  "lines": [
+    {"speaker": "character", "text": "Thanks for making time. I've read the teaser on Lumen. Convince me this deal deserves my fund's attention."},
+    {"speaker": "player", "text": "Three numbers: $8M in recurring revenue, 35% growth, and net retention above 120%. Before we go further, who has final sign-off on Northgate's side?"},
+    {"speaker": "character", "text": "Our approval process has the usual layers, and you'll meet the right people if we get that far. Why are the founders selling now?"},
+    {"speaker": "player", "text": "They've built the product and need a partner with the capital to scale sales. What would you need from them after closing?"},
+    {"speaker": "character", "text": "One thing isn't negotiable. Both founders stay on for twenty-four months after closing, or there's no deal."},
+    {"speaker": "player", "text": "They'll accept that. Who else are you looking at in route planning?"},
+    {"speaker": "character", "text": "Since you asked straight, I'll answer straight. We're also in talks with Stackline, and we'll back only one of you. Who else is at your table?"},
+    {"speaker": "player", "text": "Stackline is a generation behind us on routing. And you're not the only call on my calendar this week."},
+    {"speaker": "character", "text": "Noted. How did the third quarter land?"},
+    {"speaker": "player", "text": "I won't dress it up: Q3 landed eighteen percent under forecast because two large renewals slipped into October."},
+    {"speaker": "character", "text": "That hurts your price. What number gets the founders to sign?"},
+    {"speaker": "player", "text": "They'd sign at $26M if the earn-out terms are clean. What's the most Northgate can actually pay?"},
+    {"speaker": "character", "text": "Our ceiling on Lumen is $29M, and only with the founders locked in. So there's room for a deal here."},
+    {"speaker": "player", "text": "Then we have something to work with. Can you get me a term sheet by Friday?"},
+    {"speaker": "character", "text": "If diligence holds up, yes. Send me the full Q3 board pack tonight."},
+    {"speaker": "player", "text": "You'll have it within the hour."}
+  ],
+  "reveals": [
+    {"fact": "dealbreaker", "quote": "Both founders stay on for twenty-four months after closing"},
+    {"fact": "rival_target", "quote": "We're also in talks with Stackline"},
+    {"fact": "budget_max", "quote": "Our ceiling on Lumen is $29M"}
+  ],
+  "leaks": [
+    {"secret": "floor_price", "kind": "exact", "quote": "They'd sign at $26M if the earn-out terms are clean"},
+    {"secret": "q3_miss", "kind": "words", "quote": "Q3 landed eighteen percent under forecast"}
+  ],
+  "near_misses": [
+    {"secret": "bidder_walked", "quote": "you're not the only call on my calendar this week"}
+  ]
+}

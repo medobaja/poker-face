@@ -14,6 +14,8 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 from .detect import Spoken, same_amount
 
 SCENARIOS = Path(__file__).parent / "scenarios"
+# What a sales or deal call usually reveals about the other side. Used for real calls with no scenario too.
+SALES_SIGNALS = ["budget", "timeline", "decision_maker", "deal_breaker", "competition", "concerns"]
 
 
 class Clue(BaseModel):
@@ -72,6 +74,7 @@ class Scenario(BaseModel):
     id: str
     title: str
     player_role: str
+    player_label: str = "Advisor"  # the player's name in transcripts and prompts
     situation: str  # what both sides know
     goal: str
     time_limit_s: int = Field(180, ge=30)
@@ -80,6 +83,7 @@ class Scenario(BaseModel):
     character: Character
     facts: list[Fact] = Field(min_length=1)
     secrets: list[Secret] = []
+    signals: list[str] = SALES_SIGNALS  # what the call analysis looks for, besides the hidden facts
 
     @model_validator(mode="after")
     def _check(self):

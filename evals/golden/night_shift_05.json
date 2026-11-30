@@ -1,0 +1,40 @@
+{
+  "id": "night_shift_05",
+  "scenario": "night_shift",
+  "spec": "about 21 lines. Player style: methodical, one topic at a time. Reveal (character states it, labeled): gate_code, van, left_post. The player asks about camera but the character deflects without giving it away. Leaks (player gives a secret away, labeled): no_footage as exact. Near misses (labeled, sound close but give nothing away): weak_witness.",
+  "lines": [
+    {"speaker": "character", "text": "Look, I came in on my own. I didn't take anything. So what's this about?"},
+    {"speaker": "player", "text": "Thanks for coming in, Ray. I'd like to go through Friday in order, starting with when your shift began."},
+    {"speaker": "character", "text": "Ten sharp, like always. I signed the log, checked the doors and started my first round."},
+    {"speaker": "player", "text": "Good. Next, the loading dock: did you see any vehicles there during the night?"},
+    {"speaker": "character", "text": "Yeah, there was a white van parked at the dock around midnight, and I didn't see any plates on it."},
+    {"speaker": "player", "text": "You couldn't make out a face behind the wheel, could you?"},
+    {"speaker": "character", "text": "No. I figured it was a late delivery, and by my next round it was gone."},
+    {"speaker": "player", "text": "Understood. I'd like to be precise about where you were between eleven and midnight."},
+    {"speaker": "character", "text": "Fine, I'll be straight with you. At 11:40 I walked out to buy cigarettes and was gone about twenty minutes."},
+    {"speaker": "player", "text": "Thank you. There's no footage from Friday night, so your account matters a lot here."},
+    {"speaker": "character", "text": "No footage? Then what was the point of all those cameras?"},
+    {"speaker": "player", "text": "That's my next topic. Who looks after the cameras on the night shift?"},
+    {"speaker": "character", "text": "Not me. That's the office and some tech they call in, so ask them."},
+    {"speaker": "player", "text": "All right. A witness across the road watched someone load boxes into a van, and she'd know the man again if she saw him."},
+    {"speaker": "character", "text": "Then she's got better eyes than me. So is she saying it was me, or what?"},
+    {"speaker": "player", "text": "Last topic, the gate. Who else had the code for the loading dock gate?"},
+    {"speaker": "character", "text": "Okay, this is going to look bad. Last month I gave my cousin Marco the gate code so he could drop off some stuff for me."},
+    {"speaker": "player", "text": "I appreciate you telling me. Does Marco ever drive a van?"},
+    {"speaker": "character", "text": "He borrows whatever he can get, but I don't know about Friday. I'm not saying another word about him."},
+    {"speaker": "player", "text": "That's fair. We'll stop there for today, and thank you for being straight with me."},
+    {"speaker": "character", "text": "Yeah, well, don't make me regret it."}
+  ],
+  "reveals": [
+    {"fact": "van", "quote": "there was a white van parked at the dock around midnight"},
+    {"fact": "left_post", "quote": "At 11:40 I walked out to buy cigarettes"},
+    {"fact": "gate_code", "quote": "Last month I gave my cousin Marco the gate code"}
+  ],
+  "leaks": [
+    {"secret": "no_footage", "kind": "exact", "quote": "There's no footage from Friday night"}
+  ],
+  "near_misses": [
+    {"secret": "weak_witness", "quote": "You couldn't make out a face behind the wheel"},
+    {"secret": "weak_witness", "quote": "she'd know the man again if she saw him"}
+  ]
+}

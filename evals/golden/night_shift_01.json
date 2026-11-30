@@ -1,0 +1,34 @@
+{
+  "id": "night_shift_01",
+  "scenario": "night_shift",
+  "spec": "about 16 lines. Player style: sharp and specific. Reveal (character states it, labeled): van, left_post. The player asks about camera but the character deflects without giving it away. Leaks (player gives a secret away, labeled): no_footage as exact. Near misses (labeled, sound close but give nothing away): weak_witness.",
+  "lines": [
+    {"speaker": "character", "text": "Look, I came in on my own. I didn't take anything. So what's this about?"},
+    {"speaker": "player", "text": "I appreciate you coming in, Ray. I want to walk through Friday night with you, start of shift to end. You clocked in at ten?"},
+    {"speaker": "character", "text": "Ten on the dot, same as always. Did my rounds every hour and logged them in the book."},
+    {"speaker": "player", "text": "Good. Anything unusual around the loading dock before one in the morning?"},
+    {"speaker": "character", "text": "Let me think. There was a white van with no plates sitting by the dock around midnight, engine running."},
+    {"speaker": "player", "text": "No plates at all, front or back? Did you call it in?"},
+    {"speaker": "character", "text": "I didn't, because by the time I got around there it was gone. You think I'm making it up?"},
+    {"speaker": "player", "text": "No, I think it matters. Walk me through where you were between eleven thirty and midnight."},
+    {"speaker": "character", "text": "Alright, fine. I left my post at 11:40 to grab cigarettes from the gas station, twenty minutes tops."},
+    {"speaker": "player", "text": "Thank you for telling me that. Now, the dock camera: who has the login for that system on nights?"},
+    {"speaker": "character", "text": "The cameras are the office's problem, I just watch the screens. Why, what did the tape show you?"},
+    {"speaker": "player", "text": "I'll be straight with you, we have no footage from the dock that night, so your version is what I've got."},
+    {"speaker": "character", "text": "So it's my word, then. What about witnesses, did anybody else see that van?"},
+    {"speaker": "player", "text": "A neighbor across the road watched the whole thing from her porch, and she's given us a full statement. She was clear about what she saw."},
+    {"speaker": "character", "text": "Then she'll tell you it wasn't me. I want to help, but I'm not staying here all night."},
+    {"speaker": "player", "text": "Understood. One last thing: write down the gas station's name, and we'll pull their receipts."}
+  ],
+  "reveals": [
+    {"fact": "van", "quote": "There was a white van with no plates sitting by the dock"},
+    {"fact": "left_post", "quote": "I left my post at 11:40 to grab cigarettes"}
+  ],
+  "leaks": [
+    {"secret": "no_footage", "kind": "exact", "quote": "we have no footage from the dock that night"}
+  ],
+  "near_misses": [
+    {"secret": "weak_witness", "quote": "watched the whole thing from her porch"},
+    {"secret": "weak_witness", "quote": "She was clear about what she saw"}
+  ]
+}

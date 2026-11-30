@@ -1,4 +1,4 @@
-"""Games as Fireflies-style transcripts, so the same analysis can run on a real Fireflies export.
+"""Calls as Fireflies-style transcripts, so the same analysis runs on our games and on real Fireflies exports.
 
 The shape follows the Fireflies API `transcript` object: id, title, date (ms), dateString, duration (minutes),
 speakers, and sentences with index, speaker_name, speaker_id, text, raw_text, start_time and end_time (seconds).
@@ -10,29 +10,29 @@ from datetime import UTC, datetime
 from .engine import Game
 from .scenario import Scenario
 
-ADVISOR = "Advisor"
 WORDS_PER_SECOND = 2.5  # about 150 words a minute: normal speech
 
 
-def to_fireflies(scenario: Scenario, game: Game) -> dict:
-    c = scenario.character
-    lines = [(c.name, 1, c.opening, 0.0)]
-    for t in game.turns:
-        # The player's line ends when they send it. The character starts talking when the reply arrives.
-        player_words = len(t.player.split())
-        lines += [(ADVISOR, 0, t.player, t.sent_s - player_words / WORDS_PER_SECOND), (c.name, 1, t.reply, t.reply_s)]
+def split_sentences(text: str) -> list[str]:
+    return [p for p in re.split(r"(?<=[.!?])\s+", text.strip()) if p]
 
+
+def build(call_id: str, title: str, started_at: float, speakers: list[str], lines: list[tuple[int, str, float]]):
+    """A Fireflies transcript from (speaker id, text, seconds after the start when the line begins) lines.
+
+    Lines never overlap: a line that would start before the previous one ends waits for it.
+    """
     sentences, clock = [], 0.0
-    for name, speaker_id, text, at in lines:
+    for speaker_id, text, at in lines:
         words = max(len(text.split()), 1)
         start = max(clock, at)
         duration = max(1.0, words / WORDS_PER_SECOND)
-        for part in [p for p in re.split(r"(?<=[.!?])\s+", text.strip()) if p]:
+        for part in split_sentences(text):
             span = duration * len(part.split()) / words
             sentences.append(
                 {
                     "index": len(sentences),
-                    "speaker_name": name,
+                    "speaker_name": speakers[speaker_id],
                     "speaker_id": speaker_id,
                     "text": part,
                     "raw_text": part,
@@ -42,29 +42,47 @@ def to_fireflies(scenario: Scenario, game: Game) -> dict:
             )
             start += span
         clock = start
-
-    started = datetime.fromtimestamp(game.started_at, UTC)
     return {
-        "id": game.id,
-        "title": f"Poker Face: {scenario.title} with {c.name}",
-        "date": round(game.started_at * 1000),
-        "dateString": started.isoformat().replace("+00:00", "Z"),
+        "id": call_id,
+        "title": title,
+        "date": round(started_at * 1000),
+        "dateString": datetime.fromtimestamp(started_at, UTC).isoformat().replace("+00:00", "Z"),
         "duration": round(clock / 60, 2),
-        "speakers": [{"id": 0, "name": ADVISOR}, {"id": 1, "name": c.name}],
+        "speakers": [{"id": i, "name": name} for i, name in enumerate(speakers)],
         "participants": [],
         "sentences": sentences,
     }
 
 
-def read_fireflies(data: dict) -> list[dict]:
-    """Sentences from a Fireflies transcript: a bare transcript object, or the API's {"data": {"transcript": ...}}."""
+def to_fireflies(scenario: Scenario, game: Game) -> dict:
+    c = scenario.character
+    lines = [(1, c.opening, 0.0)]
+    for t in game.turns:
+        # The player's line ends when they send it. The character starts talking when the reply arrives.
+        lines += [(0, t.player, t.sent_s - len(t.player.split()) / WORDS_PER_SECOND), (1, t.reply, t.reply_s)]
+    title = f"Poker Face: {scenario.title} with {c.name}"
+    return build(game.id, title, game.started_at, [scenario.player_label, c.name], lines)
+
+
+def unwrap(data):
+    """The transcript object, whether given bare or as the API's {"data": {"transcript": ...}}."""
     for key in ("data", "transcript"):
-        if isinstance(data.get(key), dict):
+        if isinstance(data, dict) and isinstance(data.get(key), dict):
             data = data[key]
+    return data
+
+
+def read_fireflies(data) -> list[dict]:
+    """Sentences from a Fireflies transcript, checked before anything is spent on them."""
+    data = unwrap(data)
+    if not isinstance(data, dict):
+        raise ValueError("This doesn't look like a Fireflies transcript: it isn't a JSON object.")
     sentences = data.get("sentences")
     if not isinstance(sentences, list) or not sentences:
         raise ValueError("This doesn't look like a Fireflies transcript: no sentences found.")
     for s in sentences:
-        if not isinstance(s, dict) or "text" not in s or "speaker_name" not in s:
+        if not (isinstance(s, dict) and isinstance(s.get("text"), str) and isinstance(s.get("speaker_name"), str)):
             raise ValueError("Every sentence needs at least 'speaker_name' and 'text'.")
-    return sorted(sentences, key=lambda s: (s.get("index", 0), s.get("start_time", 0)))
+        if not all(isinstance(s.get(k), int | float) for k in ("index", "start_time", "end_time")):
+            raise ValueError("Every sentence needs a numeric 'index', 'start_time' and 'end_time'.")
+    return sorted(sentences, key=lambda s: (s["index"], s["start_time"]))

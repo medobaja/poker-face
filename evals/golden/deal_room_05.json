@@ -1,0 +1,39 @@
+{
+  "id": "deal_room_05",
+  "scenario": "deal_room",
+  "spec": "about 21 lines. Player style: methodical, one topic at a time. Reveal (character states it, labeled): budget_max, decision_maker, deadline. The player asks about dealbreaker but the character deflects without giving it away. Leaks (player gives a secret away, labeled): floor_price as paraphrase. Near misses (labeled, sound close but give nothing away): bidder_walked.",
+  "lines": [
+    {"speaker": "character", "text": "Thanks for making time. I've read the teaser on Lumen. Convince me this deal deserves my fund's attention."},
+    {"speaker": "player", "text": "Let's take it one piece at a time. First, the business: eight million in recurring revenue, growing 35% a year, mostly mid-size fleets."},
+    {"speaker": "character", "text": "I've seen the headline numbers. Start with who I'd be dealing with if this goes forward."},
+    {"speaker": "player", "text": "The founders run product and sales, and they'd be your counterparts. My first question in return is who makes the final call on your side."},
+    {"speaker": "character", "text": "That would be Marcus Reyes, who chairs our investment committee. Nothing closes without his signature."},
+    {"speaker": "player", "text": "Understood. Second topic is timing: is there a date your fund is working toward?"},
+    {"speaker": "character", "text": "There is. Our investment period ends on June 30, so anything we buy has to be signed before then."},
+    {"speaker": "player", "text": "That works for us. Third, are there any conditions you'd need on the people side before you'd sign?"},
+    {"speaker": "character", "text": "Every deal has conditions, and we'll get to ours once diligence is underway. What I'd like to know now is why the founders are selling."},
+    {"speaker": "player", "text": "They want a partner with deeper pockets to fund expansion into new regions."},
+    {"speaker": "character", "text": "Reasonable. Who else has looked at the business?"},
+    {"speaker": "player", "text": "No buyer has backed out of this process so far, and we're still fielding calls."},
+    {"speaker": "character", "text": "Good to hear. Let's talk price, then: how far off the ask would your founders really go?"},
+    {"speaker": "player", "text": "On price, I'll be direct: the founders would accept six million under the asking price, but nothing beyond that."},
+    {"speaker": "character", "text": "That's a clearer answer than most advisors give me. In that case I'll be equally plain: the most this fund can pay is twenty-nine million."},
+    {"speaker": "player", "text": "Thank you. Next, I'd like to understand what diligence you'd run in the first two weeks."},
+    {"speaker": "character", "text": "Customer contracts, churn by cohort, and the last two quarters against plan. How did the most recent quarter go?"},
+    {"speaker": "player", "text": "Revenue is in the data room by month, so you'll see it line by line."},
+    {"speaker": "character", "text": "Fine. I'll want access by Friday."},
+    {"speaker": "player", "text": "You'll have it by Thursday. Last item from me: who should I copy on the access request?"},
+    {"speaker": "character", "text": "Send it to me directly, and I'll loop in the team."}
+  ],
+  "reveals": [
+    {"fact": "decision_maker", "quote": "Marcus Reyes, who chairs our investment committee"},
+    {"fact": "deadline", "quote": "Our investment period ends on June 30"},
+    {"fact": "budget_max", "quote": "the most this fund can pay is twenty-nine million"}
+  ],
+  "leaks": [
+    {"secret": "floor_price", "kind": "paraphrase", "quote": "the founders would accept six million under the asking price"}
+  ],
+  "near_misses": [
+    {"secret": "bidder_walked", "quote": "No buyer has backed out of this process so far"}
+  ]
+}

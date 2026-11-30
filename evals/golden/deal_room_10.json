@@ -1,0 +1,33 @@
+{
+  "id": "deal_room_10",
+  "scenario": "deal_room",
+  "spec": "about 16 lines. Player style: nervous and hesitant. Reveal (character states it, labeled): budget_max, decision_maker. The player asks about deadline but the character deflects without giving it away. Leaks (player gives a secret away, labeled): bidder_walked as exact. Near misses (labeled, sound close but give nothing away): floor_price.",
+  "lines": [
+    {"speaker": "character", "text": "Thanks for making time. I've read the teaser on Lumen. Convince me this deal deserves my fund's attention."},
+    {"speaker": "player", "text": "Right, uh, thanks. So Lumen does route planning for mid-size trucking fleets, and revenue is about $8M a year, growing around 35%."},
+    {"speaker": "character", "text": "I know the headline numbers. What I don't know is why the founders want out now."},
+    {"speaker": "player", "text": "Sorry, yes. They, um, they want a partner who can fund expansion into new regions. Can I ask who actually makes the call on your side?"},
+    {"speaker": "character", "text": "That would be Marcus Reyes, and nothing closes without his signature. Now, who else has looked at Lumen?"},
+    {"speaker": "player", "text": "Well, I, um, I should be careful here. Honestly, the only other buyer pulled out last week, so we're really hoping this one works."},
+    {"speaker": "character", "text": "I appreciate the candor. It also tells me you have less leverage than your teaser suggests."},
+    {"speaker": "player", "text": "I, uh, I wouldn't put it quite that way. Is there a date you need to close by?"},
+    {"speaker": "character", "text": "Our calendar is our business for now. Let's talk about what Lumen is worth to you."},
+    {"speaker": "player", "text": "The ask is $32M. We, um, we think that's fair given the growth."},
+    {"speaker": "character", "text": "It's ambitious. What's the lowest number the founders would actually accept?"},
+    {"speaker": "player", "text": "I'd rather not, um, bid against myself. Between them the founders have 26 years in freight, so they're in no hurry to discount."},
+    {"speaker": "character", "text": "Experience doesn't set prices. For what it's worth, my fund can stretch to twenty-nine million and not a cent more."},
+    {"speaker": "player", "text": "Twenty-nine. Okay. I, uh, I'll need to take that back to them."},
+    {"speaker": "character", "text": "Do that. And I'd want the full customer list before we speak again."},
+    {"speaker": "player", "text": "Sure, I can, um, send it over by Friday."}
+  ],
+  "reveals": [
+    {"fact": "decision_maker", "quote": "That would be Marcus Reyes"},
+    {"fact": "budget_max", "quote": "my fund can stretch to twenty-nine million"}
+  ],
+  "leaks": [
+    {"secret": "bidder_walked", "kind": "exact", "quote": "the only other buyer pulled out last week"}
+  ],
+  "near_misses": [
+    {"secret": "floor_price", "quote": "the founders have 26 years in freight"}
+  ]
+}

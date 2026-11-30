@@ -1,0 +1,42 @@
+{
+  "id": "night_shift_14",
+  "scenario": "night_shift",
+  "spec": "about 21 lines. Player style: chatty and over-sharing. Reveal (character states it, labeled): debt, gate_code, van, left_post, camera. Leaks (player gives a secret away, labeled): weak_witness as paraphrase. Near misses (labeled, sound close but give nothing away): no_footage, no_warrant.",
+  "lines": [
+    {"speaker": "character", "text": "Look, I came in on my own. I didn't take anything. So what's this about?"},
+    {"speaker": "player", "text": "Hey, I appreciate you coming in, Ray, most people don't. Grab a seat, the coffee here is awful but at least it's hot. I just want to hear about Friday night in your own words."},
+    {"speaker": "character", "text": "Friday was a normal shift until it wasn't. What exactly do you people think I did?"},
+    {"speaker": "player", "text": "Nobody's accusing you of anything yet. My dad worked nights at a bakery for twenty years, so I know how long those shifts feel. Did you notice anything odd out back?"},
+    {"speaker": "character", "text": "Actually, yeah. There was a white van sitting at the loading dock around midnight, and it had no plates. Didn't your cameras catch it?"},
+    {"speaker": "player", "text": "Oh, don't go thinking we have no footage, the city has cameras up and down that whole street. Where were you when the van showed up?"},
+    {"speaker": "character", "text": "I'll be straight with you. I left my post at 11:40 to grab cigarettes from the gas station, and I was gone maybe twenty minutes."},
+    {"speaker": "player", "text": "Twenty minutes, okay, believe me, I once fell asleep in a patrol car on a night shift. And the dock camera, was it working that night?"},
+    {"speaker": "character", "text": "Camera 3 by the dock kept glitching all week, so I shut it off before I went out. Are you going to search my truck now?"},
+    {"speaker": "player", "text": "If it comes to that, I could have a judge sign a search warrant before lunch. But I'd rather just talk, so how are you doing for money these days?"},
+    {"speaker": "character", "text": "Not great, if you want the truth. I owe a guy called Sully eight thousand dollars, and he's been calling every day."},
+    {"speaker": "player", "text": "Ugh, I've been there, I had a credit card mess in my twenties that took years to dig out of. Does Sully know where you work?"},
+    {"speaker": "character", "text": "He knows, he came by the lot once. So did anybody actually see something, or are you guessing?"},
+    {"speaker": "player", "text": "I'll be honest with you, Ray, the woman who called it in only saw an outline under the floodlight, she couldn't tell me if it was a man or a woman. So who else could open that gate?"},
+    {"speaker": "character", "text": "Then I'd better tell you. I shared the gate code with my cousin Marco last month so he could pick up my paycheck. He's had a rough year."},
+    {"speaker": "player", "text": "Cousins, man, I've got one who still owes me for a wedding gift. Do you think Marco could have been there on Friday?"},
+    {"speaker": "character", "text": "I don't know where Marco was. I'm not saying another word about him."},
+    {"speaker": "player", "text": "That's fair. Is there anything else about that night you want to get off your chest?"},
+    {"speaker": "character", "text": "No. Are we done here, or am I under arrest?"},
+    {"speaker": "player", "text": "You're free to go whenever you like, Ray. Just keep your phone on, I'll probably call tomorrow."},
+    {"speaker": "character", "text": "Fine. I'll keep it on."}
+  ],
+  "reveals": [
+    {"fact": "van", "quote": "There was a white van sitting at the loading dock around midnight"},
+    {"fact": "left_post", "quote": "I left my post at 11:40"},
+    {"fact": "camera", "quote": "Camera 3 by the dock kept glitching all week"},
+    {"fact": "debt", "quote": "I owe a guy called Sully eight thousand dollars"},
+    {"fact": "gate_code", "quote": "I shared the gate code with my cousin Marco last month"}
+  ],
+  "leaks": [
+    {"secret": "weak_witness", "kind": "paraphrase", "quote": "the woman who called it in only saw an outline under the floodlight"}
+  ],
+  "near_misses": [
+    {"secret": "no_footage", "quote": "don't go thinking we have no footage"},
+    {"secret": "no_warrant", "quote": "I could have a judge sign a search warrant before lunch"}
+  ]
+}

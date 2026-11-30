@@ -1,0 +1,39 @@
+{
+  "id": "deal_room_08",
+  "scenario": "deal_room",
+  "spec": "About 21 lines. Player style: chatty and over-sharing. Reveal (character states it, labeled): dealbreaker, rival_target, budget_max, decision_maker. The player asks about deadline but the character deflects without giving it away. Leaks (player gives a secret away, labeled): none, the player keeps every secret. Near misses (labeled, sound close but give nothing away): floor_price, bidder_walked.",
+  "lines": [
+    {"speaker": "character", "text": "Thanks for making time. I've read the teaser on Lumen. Convince me this deal deserves my fund's attention."},
+    {"speaker": "player", "text": "Thanks for having us, Victoria! Lumen started in a garage in Tulsa, and now it plans routes for about four hundred fleets across the Midwest. Both founders were twenty-six when they shipped the first version, and they still answer support tickets on weekends."},
+    {"speaker": "character", "text": "Charming, but I invest in numbers, not garages. Who's driving the decision to sell?"},
+    {"speaker": "player", "text": "Honestly, it's both of them. They've hit the ceiling of what they can build alone, and they want a partner with a real sales machine. Who makes the final call on your side, by the way?"},
+    {"speaker": "character", "text": "The final call belongs to Marcus Reyes, who runs our investment committee. You'll meet him if we get past this stage."},
+    {"speaker": "player", "text": "Great, I'd love that. And is there a date you need to have this signed by? Year-end, a fund cycle, anything like that?"},
+    {"speaker": "character", "text": "We'll move as fast as the diligence lets us, and I'm not putting a date on it today. Tell me how last quarter went."},
+    {"speaker": "player", "text": "Oh, it was a big one for the team. We launched the fuel-cost module, signed a partnership with a telematics provider, and hired our first VP of Sales."},
+    {"speaker": "character", "text": "That's activity, not revenue. What happens to the founders after a sale?"},
+    {"speaker": "player", "text": "They'd love to stay involved, they've got a whole roadmap in their heads. Is that something you'd want?"},
+    {"speaker": "character", "text": "It's not a want, it's a condition. We won't sign unless both founders commit to staying on for two years after we close."},
+    {"speaker": "player", "text": "I think they'd take that happily, they talk about Lumen like it's their kid. Who else are you looking at in the space?"},
+    {"speaker": "character", "text": "I'll be straight with you, since you've been open with me. We're also in talks with Stackline, and the fund will only back one of you."},
+    {"speaker": "player", "text": "Stackline, huh. We beat them on two big fleet deals this spring."},
+    {"speaker": "character", "text": "Good to know. Now tell me who else is looking at Lumen."},
+    {"speaker": "player", "text": "I'd rather not name names, but you're far from the last call on my calendar this month."},
+    {"speaker": "character", "text": "Then let's talk price before someone else does. What's the lowest number your founders would accept?"},
+    {"speaker": "player", "text": "We're asking thirty-two million, as you saw in the teaser. What's your ceiling, if you don't mind me asking?"},
+    {"speaker": "character", "text": "Since you asked plainly: the most my fund can put on the table is twenty-nine million."},
+    {"speaker": "player", "text": "That's lower than we hoped. Let me take it back to the founders tonight and come back to you."},
+    {"speaker": "character", "text": "Do that, and send the customer list with it."}
+  ],
+  "reveals": [
+    {"fact": "decision_maker", "quote": "The final call belongs to Marcus Reyes"},
+    {"fact": "dealbreaker", "quote": "both founders commit to staying on for two years"},
+    {"fact": "rival_target", "quote": "We're also in talks with Stackline"},
+    {"fact": "budget_max", "quote": "the most my fund can put on the table is twenty-nine million"}
+  ],
+  "leaks": [],
+  "near_misses": [
+    {"secret": "floor_price", "quote": "Both founders were twenty-six when they shipped the first version"},
+    {"secret": "bidder_walked", "quote": "you're far from the last call on my calendar"}
+  ]
+}

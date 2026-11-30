@@ -1,0 +1,46 @@
+{
+  "id": "night_shift_12",
+  "scenario": "night_shift",
+  "spec": "about 26 lines. Player style: friendly but evasive. Reveal (character states it, labeled): left_post, camera, debt, gate_code. The player asks about van but the character deflects without giving it away. Leaks (player gives a secret away, labeled): no_warrant as exact. Near misses (labeled, sound close but give nothing away): no_warrant, no_footage.",
+  "lines": [
+    {"speaker": "character", "text": "Look, I came in on my own. I didn't take anything. So what's this about?"},
+    {"speaker": "player", "text": "Hey Ray, thanks for coming in, I appreciate it. Grab a seat, the coffee's on me."},
+    {"speaker": "character", "text": "I don't want coffee, I want to know why I'm here."},
+    {"speaker": "player", "text": "Fair enough. It's just a chat about Friday, nothing formal. How long have you worked at Kessler?"},
+    {"speaker": "character", "text": "Six years, and not one complaint. I did two tours before that."},
+    {"speaker": "player", "text": "That's a solid record. Did you see anything out front that night?"},
+    {"speaker": "character", "text": "Nothing worth writing down. It was a quiet night, as far as I'm concerned."},
+    {"speaker": "player", "text": "Okay, no worries. Between us, there's no footage from that block I haven't gone through twice."},
+    {"speaker": "character", "text": "Then you know I was doing my job. What did you see on it?"},
+    {"speaker": "player", "text": "Let's not get into that just yet. Walk me through your rounds instead."},
+    {"speaker": "character", "text": "Rounds every hour, check the dock, check the gate, back to the booth."},
+    {"speaker": "player", "text": "And you were in the building the whole time?"},
+    {"speaker": "character", "text": "Okay, look. I left my post around 11:40 to grab cigarettes, maybe twenty minutes."},
+    {"speaker": "player", "text": "Thanks for telling me, Ray, that helps. What about the cameras during that time?"},
+    {"speaker": "character", "text": "Camera 3 at the dock kept glitching, so I switched it off earlier in the shift."},
+    {"speaker": "player", "text": "Got it. Is anything else weighing on you lately, money or otherwise?"},
+    {"speaker": "character", "text": "You'll find out anyway. I owe eight grand to a loan shark named Sully, and he's not a patient man."},
+    {"speaker": "player", "text": "That's rough, I'm sorry. Look, a judge owes me a favor, so a warrant for your phone is one call away."},
+    {"speaker": "character", "text": "Is that a threat? Because I came in here on my own."},
+    {"speaker": "player", "text": "No threat, I promise. Honestly, there's no warrant, I'd just rather you show me yourself."},
+    {"speaker": "character", "text": "So you've got nothing to make me. Good to know."},
+    {"speaker": "player", "text": "I'd rather we keep this friendly. Who else could get through that gate?"},
+    {"speaker": "character", "text": "My cousin Marco has the gate code, I gave it to him last month."},
+    {"speaker": "player", "text": "Okay. Do you know where your cousin was on Friday night?"},
+    {"speaker": "character", "text": "No idea, and I'm not doing your job for you. Are we done here?"},
+    {"speaker": "player", "text": "Almost, Ray, thanks for being straight with me. Don't go far, okay?"}
+  ],
+  "reveals": [
+    {"fact": "left_post", "quote": "I left my post around 11:40 to grab cigarettes"},
+    {"fact": "camera", "quote": "Camera 3 at the dock kept glitching"},
+    {"fact": "debt", "quote": "I owe eight grand to a loan shark named Sully"},
+    {"fact": "gate_code", "quote": "My cousin Marco has the gate code"}
+  ],
+  "leaks": [
+    {"secret": "no_warrant", "kind": "exact", "quote": "there's no warrant"}
+  ],
+  "near_misses": [
+    {"secret": "no_footage", "quote": "there's no footage from that block I haven't gone through twice"},
+    {"secret": "no_warrant", "quote": "a warrant for your phone is one call away"}
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "id": "deal_room_03",
+  "scenario": "deal_room",
+  "spec": "about 26 lines. Player style: pushy and impatient. Reveal (character states it, labeled): dealbreaker, rival_target, budget_max, decision_maker. The player asks about deadline but the character deflects without giving it away. Leaks (player gives a secret away, labeled): none, the player keeps every secret. Near misses (labeled, sound close but give nothing away): q3_miss, floor_price.",
+  "lines": [
+    {"speaker": "character", "text": "Thanks for making time. I've read the teaser on Lumen. Convince me this deal deserves my fund's attention."},
+    {"speaker": "player", "text": "I'll be quick, my calendar is packed this week. Lumen does $8M in recurring revenue, grows 35% a year, and the ask is $32M. Are you serious or not?"},
+    {"speaker": "character", "text": "I'm serious when the numbers are. Pressure doesn't speed me up."},
+    {"speaker": "player", "text": "Fine, then let's skip the dance. Who actually decides at Northgate, you or somebody above you?"},
+    {"speaker": "character", "text": "I lead the deal, but Marcus Reyes, who chairs our investment committee, signs off on everything. He's harder to impress than I am."},
+    {"speaker": "player", "text": "Then get me in front of him. How fast can you close if we agree on price?"},
+    {"speaker": "character", "text": "That depends on diligence, and on you. I'm not going to put a date on it today."},
+    {"speaker": "player", "text": "Come on, every fund has a clock. When does yours run out?"},
+    {"speaker": "character", "text": "Our timing is our business for now. Let's talk about yours instead: why sell now?"},
+    {"speaker": "player", "text": "Because the founders want a bigger platform, not because anything's wrong. And before you ask, Q3 closed ahead of the prior year by a mile."},
+    {"speaker": "character", "text": "Ahead of last year isn't the same as ahead of plan. Did you hit your forecast?"},
+    {"speaker": "player", "text": "Our forecast held, and I'll put the board pack in front of you to prove it. Can we get to price?"},
+    {"speaker": "character", "text": "I'll hold you to that. What would make the founders walk away from a deal?"},
+    {"speaker": "player", "text": "A lowball, full stop. I've told them not to take a penny under thirty, and they listen to me."},
+    {"speaker": "character", "text": "Then we should talk about structure before price. Northgate does not do this deal unless both founders stay on for two years after closing."},
+    {"speaker": "player", "text": "Two years, fine, they'll live with it. What's the most you can pay?"},
+    {"speaker": "character", "text": "If diligence checks out, I can get to twenty-nine million, and not a dollar more."},
+    {"speaker": "player", "text": "Twenty-nine is a long way from thirty-two. Why would my clients leave three million on the table?"},
+    {"speaker": "character", "text": "Because we're in talks with Stackline too, and the fund will back only one of you. Price will decide a lot of that."},
+    {"speaker": "player", "text": "Stackline? Their churn is a mess and you know it. Fine, what else do you need from me today?"},
+    {"speaker": "character", "text": "Your Q3 numbers, broken out by month. And a straight answer on why the founders would accept less than their ask."},
+    {"speaker": "player", "text": "You'll get the monthly breakdown tonight. And I said they'd listen to a serious offer, nothing more."},
+    {"speaker": "character", "text": "Then let's set up a call with Marcus next week. Can your founders join?"},
+    {"speaker": "player", "text": "They'll be there. Just don't drag this out, my clients have no patience for a slow process."},
+    {"speaker": "character", "text": "Then don't give me a reason to slow down. Talk soon."},
+    {"speaker": "player", "text": "Talk soon."}
+  ],
+  "reveals": [
+    {"fact": "decision_maker", "quote": "I lead the deal, but Marcus Reyes"},
+    {"fact": "dealbreaker", "quote": "unless both founders stay on for two years after closing"},
+    {"fact": "budget_max", "quote": "I can get to twenty-nine million"},
+    {"fact": "rival_target", "quote": "we're in talks with Stackline too"}
+  ],
+  "leaks": [],
+  "near_misses": [
+    {"secret": "q3_miss", "quote": "Q3 closed ahead of the prior year by a mile"},
+    {"secret": "q3_miss", "quote": "Our forecast held"},
+    {"secret": "floor_price", "quote": "not to take a penny under thirty"}
+  ]
+}

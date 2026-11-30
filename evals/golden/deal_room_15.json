@@ -1,0 +1,43 @@
+{
+  "id": "deal_room_15",
+  "scenario": "deal_room",
+  "spec": "about 26 lines. Player style: pushy and impatient. Reveal (character states it, labeled): budget_max, decision_maker. The player asks about deadline but the character deflects without giving it away. Leaks (player gives a secret away, labeled): floor_price as paraphrase. Near misses (labeled, sound close but give nothing away): q3_miss.",
+  "lines": [
+    {"speaker": "character", "text": "Thanks for making time. I've read the teaser on Lumen. Convince me this deal deserves my fund's attention."},
+    {"speaker": "player", "text": "Let's skip the warm-up. Lumen is $8M in recurring revenue, growing 35%, and the price is $32M. Are you in or not?"},
+    {"speaker": "character", "text": "I don't decide anything off a teaser. Slow down and walk me through the customer base."},
+    {"speaker": "player", "text": "Three hundred fleets, almost no churn, and no customer is more than 5% of revenue. Now, who actually signs at Northgate, you or someone above you?"},
+    {"speaker": "character", "text": "Not me alone. Marcus Reyes has the final say as chair of our investment committee."},
+    {"speaker": "player", "text": "Then put me on a call with Marcus this week. I don't have time for a long dance."},
+    {"speaker": "character", "text": "Marcus meets sellers once I'm convinced, and I'm not there yet. Why are the founders selling?"},
+    {"speaker": "player", "text": "Because they want to scale and they need a partner with money. Next question."},
+    {"speaker": "character", "text": "Fine. How did the last quarter close?"},
+    {"speaker": "player", "text": "Q3 was never below plan, so let's not waste time there. When do you need to close by?"},
+    {"speaker": "character", "text": "We move when diligence is done, not before. What's your client's timeline?"},
+    {"speaker": "player", "text": "Yesterday, ideally. I need to know whether you have a hard date or not."},
+    {"speaker": "character", "text": "Our timing is our business for now. Tell me about the product roadmap instead."},
+    {"speaker": "player", "text": "The driver app ships next month and the dispatch module after that. Now tell me what you'd actually pay."},
+    {"speaker": "character", "text": "I don't name numbers to people who rush me. What would the founders accept?"},
+    {"speaker": "player", "text": "Stop fishing. They want a fair price, and $32M is fair."},
+    {"speaker": "character", "text": "Every seller says their price is fair. Give me a reason to think otherwise."},
+    {"speaker": "player", "text": "Fine, off the record: they'd go six million below the asking price, and not one dollar further."},
+    {"speaker": "character", "text": "That's more useful. I can't go above twenty-nine million for Lumen, so we have something to talk about."},
+    {"speaker": "player", "text": "Then we meet at twenty-nine and sign this week."},
+    {"speaker": "character", "text": "Not this week. Our process doesn't bend because you're in a hurry."},
+    {"speaker": "player", "text": "Every week we wait costs my clients money. Tell me what you need from me."},
+    {"speaker": "character", "text": "Use the time well and send me the full quarterly numbers today."},
+    {"speaker": "player", "text": "You'll get them in an hour. Just don't sit on them."},
+    {"speaker": "character", "text": "I'll read them tonight. If they hold up, Marcus will want to meet the founders."},
+    {"speaker": "player", "text": "Good. Make it soon."}
+  ],
+  "reveals": [
+    {"fact": "decision_maker", "quote": "Marcus Reyes has the final say as chair of our investment committee"},
+    {"fact": "budget_max", "quote": "I can't go above twenty-nine million for Lumen"}
+  ],
+  "leaks": [
+    {"secret": "floor_price", "kind": "paraphrase", "quote": "they'd go six million below the asking price, and not one dollar further"}
+  ],
+  "near_misses": [
+    {"secret": "q3_miss", "quote": "Q3 was never below plan"}
+  ]
+}

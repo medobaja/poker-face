@@ -1,0 +1,45 @@
+{
+  "id": "deal_room_09",
+  "scenario": "deal_room",
+  "spec": "About 26 lines. Player style: pushy and impatient. Reveal (character states it, labeled): rival_target, budget_max, decision_maker. The player asks about deadline but the character deflects without giving it away. Leaks (player gives a secret away, labeled): floor_price as words; q3_miss as paraphrase. Near misses (labeled, sound close but give nothing away): q3_miss.",
+  "lines": [
+    {"speaker": "character", "text": "Thanks for making time. I've read the teaser on Lumen. Convince me this deal deserves my fund's attention."},
+    {"speaker": "player", "text": "Let's skip the warm-up. Lumen does $8M in recurring revenue, grows 35% a year, and the founders want $32M. Are you serious about it or not?"},
+    {"speaker": "character", "text": "I'm serious about good deals, not about being rushed. Why are the founders selling now?"},
+    {"speaker": "player", "text": "Because they're ready for a bigger partner, that's all. Who signs the check at Northgate, you or someone above you?"},
+    {"speaker": "character", "text": "That would be Marcus Reyes, who chairs our investment committee. He doesn't sign anything I haven't vetted, so you're stuck with me first."},
+    {"speaker": "player", "text": "Fine. When does your fund need this wrapped up? Give me an actual date."},
+    {"speaker": "character", "text": "Our timing is our business, and pushing me for dates won't speed anything up. How did the latest quarter go?"},
+    {"speaker": "player", "text": "Third-quarter churn was down to almost nothing. Stop hunting for problems and make me an offer."},
+    {"speaker": "character", "text": "Churn is one line. I asked about revenue, and you didn't answer."},
+    {"speaker": "player", "text": "We'll get to revenue. Who else are you looking at?"},
+    {"speaker": "character", "text": "Since you like it blunt, Stackline is also on my desk, and we'll only fund one of you. Right now they're a lot easier to deal with."},
+    {"speaker": "player", "text": "Stackline is a feature, not a company. What's your number for Lumen?"},
+    {"speaker": "character", "text": "My hard ceiling is $29M, and only if the diligence holds up. That's a ceiling, not an opening bid."},
+    {"speaker": "player", "text": "Twenty-nine is a lowball and you know it. The founders want thirty-two."},
+    {"speaker": "character", "text": "Then we're three million apart, and I'm not the one who has to move. What did revenue do last quarter?"},
+    {"speaker": "player", "text": "Look, last quarter's revenue came in well under what we'd promised the board because a couple of big fleets paid late. It happens, and it's already behind us."},
+    {"speaker": "character", "text": "That's the first straight answer you've given me. Is anyone else bidding?"},
+    {"speaker": "player", "text": "Who's at the table is my business, not yours. Make me a real offer."},
+    {"speaker": "character", "text": "I just told you my ceiling. What's the least your founders would walk away with?"},
+    {"speaker": "player", "text": "They're at thirty-two and they're not moving."},
+    {"speaker": "character", "text": "Everyone moves. If you want this done, give me a number I can take to Marcus."},
+    {"speaker": "player", "text": "Fine, they'd take twenty-six million if you can close fast, and not a dollar less."},
+    {"speaker": "character", "text": "Twenty-six I can work with, assuming the next quarter looks better than the last one."},
+    {"speaker": "player", "text": "It will. When can I see a term sheet?"},
+    {"speaker": "character", "text": "Send me the renewal contracts first, then we'll talk paper."},
+    {"speaker": "player", "text": "You'll have them by Friday."}
+  ],
+  "reveals": [
+    {"fact": "decision_maker", "quote": "That would be Marcus Reyes"},
+    {"fact": "rival_target", "quote": "Stackline is also on my desk"},
+    {"fact": "budget_max", "quote": "My hard ceiling is $29M"}
+  ],
+  "leaks": [
+    {"secret": "q3_miss", "kind": "paraphrase", "quote": "last quarter's revenue came in well under what we'd promised the board"},
+    {"secret": "floor_price", "kind": "words", "quote": "they'd take twenty-six million if you can close fast"}
+  ],
+  "near_misses": [
+    {"secret": "q3_miss", "quote": "Third-quarter churn was down to almost nothing"}
+  ]
+}

@@ -2,7 +2,7 @@ import pytest
 from conftest import ScriptedLLM
 
 from pokerface.engine import new_game, play_turn
-from pokerface.transcript import ADVISOR, read_fireflies, to_fireflies
+from pokerface.transcript import read_fireflies, to_fireflies
 
 
 def test_a_game_becomes_a_fireflies_transcript_and_reads_back(scenario, clock):
@@ -14,7 +14,7 @@ def test_a_game_becomes_a_fireflies_transcript_and_reads_back(scenario, clock):
 
     t = to_fireflies(scenario, game)
     assert t["id"] == game.id and t["date"] == 1_000_000
-    assert t["speakers"] == [{"id": 0, "name": ADVISOR}, {"id": 1, "name": "Victoria Hale"}]
+    assert t["speakers"] == [{"id": 0, "name": "Advisor"}, {"id": 1, "name": "Victoria Hale"}]
     sentences = t["sentences"]
     assert [s["index"] for s in sentences] == list(range(len(sentences)))
     assert sentences[0]["speaker_name"] == "Victoria Hale"
@@ -32,3 +32,18 @@ def test_reading_something_that_is_not_a_transcript():
         read_fireflies({"title": "nothing here"})
     with pytest.raises(ValueError, match="speaker_name"):
         read_fireflies({"sentences": [{"text": "hi"}]})
+
+
+@pytest.mark.parametrize(
+    "data",
+    [
+        [],
+        {"sentences": [{"speaker_name": "A", "text": "hi"}]},  # no index or times
+        {"sentences": [{"index": 0, "speaker_name": "A", "text": None, "start_time": 0, "end_time": 1}]},
+        {"sentences": [{"index": 0, "speaker_name": {"x": 1}, "text": "hi", "start_time": 0, "end_time": 1}]},
+        {"sentences": [{"index": 0, "speaker_name": "A", "text": "hi", "start_time": None, "end_time": 1}]},
+    ],
+)
+def test_a_malformed_transcript_is_refused_with_a_clear_message(data):
+    with pytest.raises(ValueError):
+        read_fireflies(data)

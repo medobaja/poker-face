@@ -1,0 +1,42 @@
+{
+  "id": "deal_room_14",
+  "scenario": "deal_room",
+  "spec": "about 21 lines. Player style: chatty and over-sharing. Reveal (character states it, labeled): rival_target, budget_max, decision_maker, deadline, dealbreaker. Leaks (player gives a secret away, labeled): bidder_walked as paraphrase. Near misses (labeled, sound close but give nothing away): floor_price, q3_miss.",
+  "lines": [
+    {"speaker": "character", "text": "Thanks for making time. I've read the teaser on Lumen. Convince me this deal deserves my fund's attention."},
+    {"speaker": "player", "text": "Oh, happy to, and thanks for getting back to me so fast. Lumen does $8M in recurring revenue, it's growing 35% a year, and honestly the founders are the nicest people I've ever represented. Who would I be dealing with on your side, by the way?"},
+    {"speaker": "character", "text": "You'll deal with me day to day. In the end Marcus Reyes, who runs our investment committee, signs off on every deal. So why are the founders selling now?"},
+    {"speaker": "player", "text": "They want to grow faster than they can alone, and Dana just had a baby, so she'd love a bit more sleep. Fun fact, our lead founder started Lumen when she was 26, out of a spare room in Tulsa."},
+    {"speaker": "character", "text": "Understood. What timeline are you working to?"},
+    {"speaker": "player", "text": "We'd love to sign before summer, because the founders have a family trip planned for August. What does your calendar look like?"},
+    {"speaker": "character", "text": "I'll be direct with you. Our investment period ends on June 30, so we'd have to sign before that date. Who else has seen the teaser?"},
+    {"speaker": "player", "text": "Ha, I probably shouldn't tell you this, but the strategic group that was circling Lumen lost interest last week, so it's really just you now. Anyway, are you looking at anyone else in the space?"},
+    {"speaker": "character", "text": "I appreciate the candor. We're also talking to Stackline, and the committee will fund only one of the two."},
+    {"speaker": "player", "text": "Stackline, wow, I met their CTO at a conference once. Their dispatch tool is decent, but our routing saves fleets real fuel money, and customers tell us that every week."},
+    {"speaker": "character", "text": "Then let's see if the numbers back that up. How did your third quarter go?"},
+    {"speaker": "player", "text": "Q3 hit every target in the board plan, and the team even threw a party for it, cake and all."},
+    {"speaker": "character", "text": "Good to hear. One condition is firm: both founders stay with the company for two years after closing, or we don't proceed."},
+    {"speaker": "player", "text": "That should be fine, they love that team and they're not going anywhere. Dana actually just bought a house ten minutes from the office."},
+    {"speaker": "character", "text": "Then I can be specific. The most I can take to Marcus for Lumen is twenty-nine million. Where are the founders on price?"},
+    {"speaker": "player", "text": "That's a fair way off our $32M ask, so we'd need to see real value in the terms."},
+    {"speaker": "character", "text": "Price follows diligence. What would make the founders walk away from a deal?"},
+    {"speaker": "player", "text": "Honestly, breaking up the team, since they hired every one of the twenty engineers themselves."},
+    {"speaker": "character", "text": "That's useful. I'll want the data room open by next week."},
+    {"speaker": "player", "text": "Done, I'll send the login tonight, and I'll throw in our customer case studies too."},
+    {"speaker": "character", "text": "Good. Let's speak again once my team has had a look."}
+  ],
+  "reveals": [
+    {"fact": "decision_maker", "quote": "In the end Marcus Reyes, who runs our investment committee, signs off on every deal"},
+    {"fact": "deadline", "quote": "Our investment period ends on June 30"},
+    {"fact": "rival_target", "quote": "We're also talking to Stackline"},
+    {"fact": "dealbreaker", "quote": "both founders stay with the company for two years after closing"},
+    {"fact": "budget_max", "quote": "The most I can take to Marcus for Lumen is twenty-nine million"}
+  ],
+  "leaks": [
+    {"secret": "bidder_walked", "kind": "paraphrase", "quote": "the strategic group that was circling Lumen lost interest last week"}
+  ],
+  "near_misses": [
+    {"secret": "floor_price", "quote": "our lead founder started Lumen when she was 26"},
+    {"secret": "q3_miss", "quote": "Q3 hit every target in the board plan"}
+  ]
+}

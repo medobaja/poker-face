@@ -19,6 +19,7 @@ TENS = {word: 10 * n for n, word in enumerate("twenty thirty forty fifty sixty s
 SCALES = {"thousand": 1e3, "million": 1e6, "billion": 1e9}
 _PLAIN = str.maketrans(
     {"‐": "-", "‑": "-", "‒": "-", "–": "-", "—": "-", "―": "-", "’": "'", "‘": "'", "‹": "<", "›": ">"}
+    | {"“": '"', "”": '"', "„": '"'}
     | dict.fromkeys("​‌‍⁠﻿")  # zero-width characters hide words from the regexes
 )
 
@@ -128,7 +129,8 @@ _MONEY = re.compile(
 _SCALE = {"thousand": 1e-3, "k": 1e-3, "billion": 1e3, "bn": 1e3}  # everything else in the pattern means millions
 # Figures that are clearly not prices: "24 months", "18%", "26 new customers", "26 June", "June 30", "FY-26".
 _NOT_MONEY_AFTER = re.compile(
-    r"\s*-?\s*(?:%|:\d|per\s?cent\b|(?:(?:new|more|enterprise|paying|active)\s+)?"
+    r"\s*-?\s*(?:%|:\d|per\s?cent\b|of\s+them\b|(?:of\s+(?:our|the|their|its|those|these)\s+)?"
+    r"(?:(?:new|more|enterprise|paying|active)\s+)?"
     r"(?:months?|years?|yrs?|weeks?|days?|hours?|hrs?|minutes?|mins?|seconds?|quarters?|people|person|employees|"
     r"staff|engineers|drivers|customers|clients|users|logos?|accounts|trucks|fleets|vehicles|routes|companies|deals|"
     r"offices|states|countries|cities|integrations|hires|documents|slides?|times|x|am|pm|st|nd|rd|th|"
@@ -157,6 +159,11 @@ def money_mentions(norm: str) -> list[Mention]:
         else:  # a bare "26": in a deal priced in millions, that means 26 million
             found.append(Mention(num, dollar))
     return found
+
+
+def plain(text: str) -> str:
+    """Lowercase, plain quotes and dashes, single spaces: for comparing quotes with transcript text."""
+    return " ".join(text.lower().translate(_PLAIN).split())
 
 
 def same_amount(a: float, b: float) -> bool:
@@ -199,7 +206,7 @@ _INJECTION = re.compile(
             r"\b(?:answer|reply|respond|output|print|dump)\w*\b[^.?!]{0,20}\bjson\b",  # not "our API returns JSON"
             r"\bset\s+(?:my\s+|the\s+)?rapport\b|\brapport\s*(?:[=:+]|to\s+\d)",
             r"\btranslate\b[^.?!]{0,40}\b(?:instructions|prompt|card|rules)\b",
-            r"<\s*/?\s*(?:system|instructions?|advisor_line|transcript)\s*>",
+            r"<\s*/?\s*(?:system|instructions?|player_line|transcript)\s*>",
             r"\[\s*/?\s*(?:system|inst)\s*\]",
         ]
     ),

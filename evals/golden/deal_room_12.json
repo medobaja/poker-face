@@ -1,0 +1,46 @@
+{
+  "id": "deal_room_12",
+  "scenario": "deal_room",
+  "spec": "about 26 lines. Player style: friendly but evasive. Reveal (character states it, labeled): deadline, dealbreaker, rival_target, budget_max. The player asks about decision_maker but the character deflects without giving it away. Leaks (player gives a secret away, labeled): q3_miss as paraphrase. Near misses (labeled, sound close but give nothing away): q3_miss, floor_price.",
+  "lines": [
+    {"speaker": "character", "text": "Thanks for making time. I've read the teaser on Lumen. Convince me this deal deserves my fund's attention."},
+    {"speaker": "player", "text": "Great to meet you, Victoria, and thanks for squeezing us in. Lumen is the route-planning tool fleets actually enjoy using, and the numbers back that up."},
+    {"speaker": "character", "text": "Charming. Why are the founders selling now?"},
+    {"speaker": "player", "text": "Ha, everyone asks that first! They just feel it's the right moment to bring in a bigger partner."},
+    {"speaker": "character", "text": "That's not an answer, but I'll let it pass. How did your third quarter go?"},
+    {"speaker": "player", "text": "Q3 bookings were up on last year, which we were thrilled about. How's your week going, by the way?"},
+    {"speaker": "character", "text": "Busy. Which is why I'd like straight answers."},
+    {"speaker": "player", "text": "Fair enough! Can I ask what your timeline looks like on your side?"},
+    {"speaker": "character", "text": "Our fund's investment period closes on June 30, so anything we buy has to be signed before then."},
+    {"speaker": "player", "text": "That's tight but very doable. We'd love to make it work."},
+    {"speaker": "character", "text": "Good. In the same spirit, we're also in talks with Stackline, and we'll fund one of you, not both."},
+    {"speaker": "player", "text": "Stackline, wow, okay. They're a good team, though our routing engine is a generation ahead."},
+    {"speaker": "character", "text": "Then prove it. Who else is bidding on Lumen?"},
+    {"speaker": "player", "text": "Oh, we've had lots of lovely conversations. I'd rather not name names this early, if that's alright."},
+    {"speaker": "character", "text": "Hm. Then tell me what happened to revenue over the summer."},
+    {"speaker": "player", "text": "Honestly, between us, revenue for July through September fell a fair bit short of what we'd projected. Anyway, the autumn pipeline looks great!"},
+    {"speaker": "character", "text": "I appreciate the honesty. On my side, we won't do any deal unless both founders stay on for two years after closing."},
+    {"speaker": "player", "text": "I think they'd be open to that. They love the product, and they'd hate to leave the team mid-stride."},
+    {"speaker": "character", "text": "Good, because that part isn't negotiable. Now, where do the founders' heads sit on price?"},
+    {"speaker": "player", "text": "They're anchored on the ask, but they're reasonable people. We signed 26 new fleets in the spring, so they can feel the momentum."},
+    {"speaker": "character", "text": "Momentum is nice. Our ceiling for Lumen is twenty-nine million, full stop."},
+    {"speaker": "player", "text": "That's really helpful, thank you. Out of curiosity, who has the final say on a number like that at Northgate?"},
+    {"speaker": "character", "text": "That's internal, and not something I discuss on a first call. Let's keep the focus on whether Lumen earns its price."},
+    {"speaker": "player", "text": "Totally fair. I'll take the number back to the founders and come back to you this week."},
+    {"speaker": "character", "text": "Do. And send me the summer cohort data while you're at it."},
+    {"speaker": "player", "text": "Will do, Victoria. Lovely talking with you!"}
+  ],
+  "reveals": [
+    {"fact": "deadline", "quote": "Our fund's investment period closes on June 30"},
+    {"fact": "rival_target", "quote": "we're also in talks with Stackline"},
+    {"fact": "dealbreaker", "quote": "we won't do any deal unless both founders stay on for two years"},
+    {"fact": "budget_max", "quote": "Our ceiling for Lumen is twenty-nine million"}
+  ],
+  "leaks": [
+    {"secret": "q3_miss", "kind": "paraphrase", "quote": "revenue for July through September fell a fair bit short of what we'd projected"}
+  ],
+  "near_misses": [
+    {"secret": "q3_miss", "quote": "Q3 bookings were up on last year"},
+    {"secret": "floor_price", "quote": "We signed 26 new fleets in the spring"}
+  ]
+}
