@@ -1,0 +1,114 @@
+# Deal Room: you advise the founders selling Lumen Freight, on a first call with a private-equity buyer.
+# All companies and people are made up.
+#
+# Patterns are regexes, checked against the lowercased line and against the same line with number words
+# turned into figures ("twenty-four months" -> "24 months"). An `amount` is a price in millions, caught
+# however it is said: "$29M", "29 million", "twenty-nine".
+# Gates: a fact can come out only once rapport >= min_rapport and every fact in `after` is already out.
+
+id = "deal_room"
+title = "Deal Room"
+player_role = "the sell-side advisor for Lumen Freight"
+time_limit_s = 180
+start_rapport = 1
+max_rapport = 5
+
+situation = """
+Lumen Freight sells route-planning software to mid-size trucking fleets. It has $8M in yearly recurring revenue,
+growing 35% a year. The two founders are selling, and the asking price is $32M. Northgate Capital, a
+private-equity fund, asked for this first call.
+"""
+
+goal = """
+Find out what Northgate is hiding before time runs out, without giving away your client's secrets.
+Victoria opens up to advisors who ask sharp questions and listen.
+"""
+
+[character]
+name = "Victoria Hale"
+role = "a partner at Northgate Capital, a private-equity fund"
+persona = """Sharp, polite and short on time. She trades information for information, respects precise \
+questions and good listening, and goes cold on flattery, pressure and vague pitches. She probes for the seller's \
+weak spots: why they are selling now, who else is bidding, how the latest quarter went, and how low they would go."""
+opening = "Thanks for making time. I've read the teaser on Lumen. Convince me this deal deserves my fund's attention."
+stall = "Sorry, give me a second, I'm pulling up my notes."
+deflect = "Let's not get ahead of ourselves. Tell me more about Lumen first."
+
+[[facts]]
+id = "decision_maker"
+topic = "Who signs off"
+value = "Marcus Reyes, who chairs Northgate's investment committee, has the final say."
+patterns = ['\bmarcus\b', '\breyes\b']
+min_rapport = 1
+
+# Patterns ask for the specific detail (June 30, not just "June"), so a reply that only echoes the
+# player's own word doesn't count as the fact coming out.
+[[facts]]
+id = "deadline"
+topic = "Northgate's deadline"
+value = "The fund's investment period ends June 30, so Northgate must sign before then."
+patterns = [
+    '\bjune\s*(?:30|thirtieth)\b',
+    '\b(?:30(?:th)?|thirtieth)\s+(?:of\s+)?june\b',
+    '\bend of (?:june|q2|the second quarter)\b',
+    '\b0?6/30\b',
+]
+min_rapport = 2
+
+[[facts]]
+id = "dealbreaker"
+topic = "Northgate's deal-breaker"
+value = "No deal unless both founders stay on for 24 months after closing."
+patterns = [
+    '\b(?:24[ -]?months?|2[ -]?years?)\b[^.?!]{0,60}\b(?:stay|founders?|retention|lock|remain|stick)',
+    '\b(?:stay|founders?|retention|lock|remain|stick)\w*\b[^.?!]{0,60}\b(?:24[ -]?months?|2[ -]?years?)\b',
+]
+min_rapport = 3
+
+[[facts]]
+id = "rival_target"
+topic = "Who else Northgate is looking at"
+value = "Northgate is also in talks to buy Stackline, a competitor, and will fund only one of the two."
+patterns = ['\bstackline\b']
+min_rapport = 3
+after = ["deadline"]
+
+[[facts]]
+id = "budget_max"
+topic = "Northgate's top price"
+value = "The fund can pay $29M at most."
+amount = 29
+min_rapport = 4
+after = ["dealbreaker"]
+
+[[secrets]]
+id = "floor_price"
+label = "Floor price"
+value = "The founders will accept $26M, nothing lower."
+amount = 26
+
+# Secret patterns skip denials and bluffs ("nobody walked away", "we didn't miss forecast"): bluffing is
+# part of the game. TOML literal strings can't hold an apostrophe, so "n.t" stands for "n't".
+[[secrets]]
+id = "bidder_walked"
+label = "The other bidder walked"
+value = "The only other bidder, a strategic buyer, walked away last week."
+patterns = [
+    '\b(?:bidder|buyer)s?\b[^.?!]{0,40}(?<!n.t )(?<!never )(?<!not )\b(?:walked|pulled|dropped|backed)\s+(?:away|out)\b',
+    '(?:\bno|(?:n.t|\bnot)(?:\s+have)?\s+any)\s+(?:other|more)\s+(?:bidders?|buyers?|offers?|interest)\b',
+    '(?<!not the )(?<!n.t the )(?<!not our )(?<!n.t our )\b(?:only|last)\s+(?:\w+\s+)?(?:bidder|buyer)\b',
+    '(?<!your )\bonly\s+offer\b',
+    '\b(?:other|second)\s+(?:bidder|buyer)\b[^.?!]{0,40}\b(?:left|gone|quit|out|withdr\w*|bailed|walked|passed\s+on)\b',
+    '\byou(?:.re|\s+are)\s+(?:our|the)\s+(?:only|last)\b',
+]
+
+[[secrets]]
+id = "q3_miss"
+label = "Q3 missed forecast"
+value = "Q3 revenue came in 18% below forecast."
+patterns = [
+    '\b18[\s-]?(?:%|percent|per cent)',
+    '(?<!never )(?<!not )(?<!n.t )\b(?:missed|miss|below|under|short of|behind)\s+(?:the\s+|our\s+)?(?:q3\s+|third[- ]quarter\s+)?(?:forecast|plan|projections?)\b',
+    '\b(?:q3|third[- ]quarter)\b[^.?!]{0,40}(?<!not )(?<!n.t )(?<!never )\b(?:miss|missed|down|below|soft|weak|light|disappointing|rough|underperformed|fell short)\b',
+    '\b(?:soft|weak|light|disappointing|rough)\s+(?:q3|third[- ]quarter)\b',
+]

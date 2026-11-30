@@ -1,0 +1,18 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync
+      - run: uv run ruff check .
+      - run: uv run pytest -q  # no API key needed: every test uses a scripted model
+      - name: No keys or webhook URLs in the repo
+        run: |
+          ! git grep -nIE 'AIza[0-9A-Za-z_-]{35}|discord(app)?\.com/api/webhooks/[0-9]+/'
