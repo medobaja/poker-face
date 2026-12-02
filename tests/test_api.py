@@ -133,7 +133,10 @@ def test_the_page_and_its_files_are_served_with_security_headers(client):
     assert page.headers["x-content-type-options"] == "nosniff"
     assert page.headers["permissions-policy"] == "microphone=(self)"
     assert page.headers["referrer-policy"] == "no-referrer"
-    types = {".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml"}
+    types = {
+        ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml",
+        ".woff2": "font/woff2",
+    }
     for path in WEB.rglob("*"):
         if path.is_file() and path.suffix in types:
             response = client.get("/" + path.relative_to(WEB).as_posix())

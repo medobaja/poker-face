@@ -3,6 +3,12 @@
    the role tokens. The room changes colour through fixed tint layers that fade by opacity, so every moving
    thing on the page moves by transform or opacity only. Every duration is scaled by --motion. */
 
+/* The two typefaces ship with the page (SIL Open Font License, see fonts/), so nothing loads from the internet.
+   Archivo is variable: font-stretch 75% gives the condensed display cut. Latin only; other scripts fall back. */
+@font-face { font-family: "Archivo"; src: url("fonts/archivo-latin.woff2") format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-display: block; }
+@font-face { font-family: "IBM Plex Mono"; src: url("fonts/ibm-plex-mono-400-latin.woff2") format("woff2"); font-weight: 400; font-display: block; }
+@font-face { font-family: "IBM Plex Mono"; src: url("fonts/ibm-plex-mono-600-latin.woff2") format("woff2"); font-weight: 600; font-display: block; }
+
 :root {
   --pf-graphite: #0E0F12;
   --pf-bone: #ECE6DA;
