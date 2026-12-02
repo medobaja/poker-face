@@ -1,11 +1,13 @@
 import json
+import sqlite3
 
 import pytest
-from conftest import ScriptedLLM
+from conftest import GOOD_ANALYSIS, ScriptedLLM
 from fastapi.testclient import TestClient
 
 from pokerface.api import WEB, create_app
 from pokerface.detect import Spoken
+from pokerface.llm import LLMError
 from pokerface.scenario import load_scenario, scenario_ids
 from pokerface.store import Store
 
@@ -16,8 +18,13 @@ def llm():
 
 
 @pytest.fixture
-def client(tmp_path, llm):
-    return TestClient(create_app(Store(tmp_path / "t.db"), llm))
+def analyst():
+    return ScriptedLLM(GOOD_ANALYSIS)
+
+
+@pytest.fixture
+def client(tmp_path, llm, analyst):
+    return TestClient(create_app(Store(tmp_path / "t.db"), llm, analyst))
 
 
 def start(client):
@@ -46,6 +53,8 @@ def test_no_endpoint_shows_a_locked_value_before_the_end(client, scenario_id):
         game,
         client.post(f"/game/{game['game_id']}/turn", json={"text": "Hello there."}).json(),  # uncovers nothing
         client.get(f"/game/{game['game_id']}/transcript").json(),
+        client.get(f"/game/{game['game_id']}/audit").json(),
+        client.post(f"/game/{game['game_id']}/analysis").json(),  # 409: the call is still on
     ]
     for body in bodies:
         assert [f.id for f in scenario.facts if f.said_in(shown(body))] == []
@@ -133,3 +142,72 @@ def test_posts_from_other_sites_are_refused(client):
         assert client.post("/game/start", json={}, headers={"Origin": origin}).status_code == 403
         assert client.post(f"/game/{game_id}/end", headers={"Origin": origin}).status_code == 403
     assert client.post("/game/start", json={}, headers={"Origin": "http://testserver"}).status_code == 200
+
+
+def played(client, *lines):
+    """A finished deal_room game where the player said `lines`; returns (game id, the /end body)."""
+    game_id = start(client)["game_id"]
+    for line in lines:
+        assert client.post(f"/game/{game_id}/turn", json={"text": line}).status_code == 200
+    return game_id, client.post(f"/game/{game_id}/end").json()
+
+
+def test_analysis_waits_for_the_end_of_the_call(client, analyst):
+    game_id = start(client)["game_id"]
+    client.post(f"/game/{game_id}/turn", json={"text": "Hello there."})
+    assert client.post(f"/game/{game_id}/analysis").status_code == 409
+    assert analyst.calls == []
+
+
+def test_analysis_needs_the_player_to_speak(client, analyst):
+    game_id, _ = played(client)
+    assert client.post(f"/game/{game_id}/analysis").status_code == 422
+    assert analyst.calls == []
+
+
+def test_analysis_runs_once_and_is_stored(client, analyst):
+    game_id, _ = played(client, "Honestly, they'd settle somewhere in the mid-twenties.")
+    first = client.post(f"/game/{game_id}/analysis")
+    second = client.post(f"/game/{game_id}/analysis")
+    assert first.status_code == second.status_code == 200 and first.json() == second.json()
+    assert len(analyst.calls) == 1
+    assert first.json()["review"] == {"status": "draft", "delivery": None}
+    assert first.json()["draft"].startswith("# Briefing:")
+
+
+@pytest.mark.parametrize("analyst", [ScriptedLLM(LLMError("busy"), GOOD_ANALYSIS)])
+def test_a_model_failure_is_a_503_and_can_be_retried(client, analyst):
+    game_id, _ = played(client, "Honestly, they'd settle somewhere in the mid-twenties.")
+    assert client.post(f"/game/{game_id}/analysis").status_code == 503
+    assert client.post(f"/game/{game_id}/analysis").status_code == 200
+    actions = [(a["action"], a["detail"]) for a in client.get(f"/game/{game_id}/audit").json()]
+    assert ("analysis_failed", {"error": "LLMError"}) in actions and actions[-1][0] == "analysis"
+
+
+def test_analysis_reports_a_leak_the_live_check_missed(client):
+    game_id, summary = played(client, "Honestly, they'd settle somewhere in the mid-twenties.")
+    assert summary["leaked"] == []  # the score stays the code's
+    report = client.post(f"/game/{game_id}/analysis").json()["report"]
+    assert [c["key"] for c in report["leaks"]] == ["floor_price"]
+
+
+@pytest.mark.parametrize("llm", [ScriptedLLM("Interesting. Marcus Reyes chairs our committee and has the final say.")])
+def test_end_cites_point_at_the_right_lines(client):
+    # The opening is sentences 0-2, the player's line 3-4 and the reply 5-6.
+    game_id, summary = played(client, "Good morning. The founders would take $26M.")
+    assert summary["cites"] == {"decision_maker": 6, "floor_price": 4}
+    sentences = client.get(f"/game/{game_id}/transcript").json()["sentences"]
+    assert "Marcus" in sentences[6]["text"] and "$26M" in sentences[4]["text"]
+    assert client.post(f"/game/{game_id}/end").json()["cites"] == summary["cites"]
+
+
+def test_the_audit_log_is_append_only(client, tmp_path):
+    game_id, _ = played(client, "Hello there.")
+    client.post(f"/game/{game_id}/end")
+    actions = [a["action"] for a in client.get(f"/game/{game_id}/audit").json()]
+    assert actions == ["game_started", "game_ended"]  # the second /end logs nothing
+    store = Store(tmp_path / "audit.db")
+    store.log("g", "game_started")
+    for sql in ["UPDATE audit SET action = 'x'", "DELETE FROM audit"]:
+        with pytest.raises(sqlite3.IntegrityError, match="append-only"):
+            store.db.execute(sql)

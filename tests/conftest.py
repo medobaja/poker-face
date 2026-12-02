@@ -21,6 +21,14 @@ class ScriptedLLM:
         return LLMResult(schema.model_validate(item), "scripted", latency_ms=5)
 
 
+# An analysis that catches a paraphrased leak the live regex can't: the player's first line, sentence 3.
+GOOD_ANALYSIS = {
+    "facts": [], "signals": [], "tips": [{"tip": "Ask before you pitch.", "sentence": 0}],
+    "leaks": [{"key": "floor_price", "value": "hinted", "quote": "somewhere in the mid-twenties", "sentence": 3,
+               "admits": True}],
+}
+
+
 class Clock:
     def __init__(self, t: float = 1_000.0):
         self.t = t

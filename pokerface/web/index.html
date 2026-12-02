@@ -95,12 +95,21 @@
     <p class="notice label">Voice typing uses your browser's speech service (Google in Chrome, Microsoft in Edge). Replies are spoken by a voice on this computer. Typing works everywhere.</p>
   </section>
 
-  <!-- Results: a plain list for now; the showdown replaces it. -->
+  <!-- Results: every fact and secret, each claim a button that jumps to its line in the transcript. -->
   <section id="score" class="screen" aria-labelledby="score-h" hidden>
     <h2 id="score-h" class="display" tabindex="-1"></h2>
+    <div class="tiles"></div>
     <div class="score-cols">
-      <div><h3 class="label">Facts</h3><ul class="score-facts"></ul></div>
-      <div><h3 class="label">Your secrets</h3><ul class="score-secrets"></ul></div>
+      <div>
+        <ol class="board" aria-label="Facts and secrets"></ol>
+        <h3 class="label tips-h" hidden>Coaching, suggested by the model</h3>
+        <ol class="tips"></ol>
+        <p class="analysis-state label" aria-live="polite"></p>
+      </div>
+      <div>
+        <h3 class="label">Transcript <span class="key">[ESC]</span> clears a cite</h3>
+        <ol class="transcript" aria-label="Transcript"></ol>
+      </div>
     </div>
     <p class="colophon label"></p>
     <div class="actions">
@@ -114,6 +123,13 @@
 
 <!-- Your hand: the three secrets, held half below the edge of the screen during the call. -->
 <ul class="hand" aria-label="Your secrets" hidden></ul>
+
+<!-- The showdown: every card on the table and in your hand, turned over at the end of the call. -->
+<div class="showdown" aria-hidden="true" hidden>
+  <p class="verdict"><span></span></p>
+  <ol class="spread facts"></ol>
+  <ol class="spread secrets"></ol>
+</div>
 
 <div class="banner" role="presentation"><div class="banner-in"><span class="glyph">&#9650;</span> LEAKED <span class="banner-what"></span></div></div>
 

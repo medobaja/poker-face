@@ -1,5 +1,6 @@
-"""SQLite storage: games (with every turn) and the LLM reply cache."""
+"""SQLite storage: games (with every turn), the LLM reply cache, each game's review and an append-only audit log."""
 
+import json
 import sqlite3
 import threading
 import time
@@ -21,7 +22,28 @@ CREATE TABLE IF NOT EXISTS llm_cache (
     response TEXT NOT NULL,
     created_at REAL NOT NULL
 );
+CREATE TABLE IF NOT EXISTS reviews (
+    game_id TEXT PRIMARY KEY,
+    report TEXT NOT NULL,  -- the verified analysis as JSON
+    draft TEXT NOT NULL,  -- the briefing code wrote from it
+    final TEXT,  -- the text the player approved, after the leak check
+    status TEXT NOT NULL DEFAULT 'draft',  -- draft, sent, not_sent or failed
+    delivery TEXT,  -- why it wasn't sent, when it wasn't
+    updated_at REAL NOT NULL
+);
+CREATE TABLE IF NOT EXISTS audit (
+    id INTEGER PRIMARY KEY,
+    at REAL NOT NULL,
+    game_id TEXT NOT NULL,
+    action TEXT NOT NULL,
+    detail TEXT NOT NULL  -- JSON of ids, counts and statuses: never transcript text or hidden values
+);
+CREATE TRIGGER IF NOT EXISTS audit_no_update BEFORE UPDATE ON audit
+BEGIN SELECT RAISE(ABORT, 'audit log is append-only'); END;
+CREATE TRIGGER IF NOT EXISTS audit_no_delete BEFORE DELETE ON audit
+BEGIN SELECT RAISE(ABORT, 'audit log is append-only'); END;
 """
+REVIEW_FIELDS = {"final", "status", "delivery"}  # what update_review may change
 
 
 class Store:
@@ -56,3 +78,45 @@ class Store:
                 "INSERT OR REPLACE INTO llm_cache (key, model, response, created_at) VALUES (?, ?, ?, ?)",
                 (key, model, text, time.time()),
             )
+
+    def save_review(self, game_id: str, report: dict, draft: str) -> None:
+        """Store a game's analysis and the briefing drafted from it, once."""
+        with self.lock, self.db:
+            self.db.execute(
+                "INSERT INTO reviews (game_id, report, draft, updated_at) VALUES (?, ?, ?, ?)",
+                (game_id, json.dumps(report), draft, time.time()),
+            )
+
+    def update_review(self, game_id: str, **fields) -> None:
+        """Change final, status or delivery on a stored review."""
+        if not fields or set(fields) - REVIEW_FIELDS:
+            raise ValueError(f"Can't update review fields {sorted(fields)}")
+        sets = ", ".join(f"{c} = ?" for c in fields)
+        with self.lock, self.db:
+            self.db.execute(
+                f"UPDATE reviews SET {sets}, updated_at = ? WHERE game_id = ?", (*fields.values(), time.time(), game_id)
+            )
+
+    def load_review(self, game_id: str) -> dict | None:
+        with self.lock:
+            row = self.db.execute(
+                "SELECT report, draft, final, status, delivery FROM reviews WHERE game_id = ?", (game_id,)
+            ).fetchone()
+        if not row:
+            return None
+        return {"report": json.loads(row[0]), "draft": row[1], "final": row[2], "status": row[3], "delivery": row[4]}
+
+    def log(self, game_id: str, action: str, **detail) -> None:
+        """Append to the audit log. Pass ids, counts and statuses only."""
+        with self.lock, self.db:
+            self.db.execute(
+                "INSERT INTO audit (at, game_id, action, detail) VALUES (?, ?, ?, ?)",
+                (time.time(), game_id, action, json.dumps(detail)),
+            )
+
+    def audit(self, game_id: str) -> list[dict]:
+        with self.lock:
+            rows = self.db.execute(
+                "SELECT at, action, detail FROM audit WHERE game_id = ? ORDER BY id", (game_id,)
+            ).fetchall()
+        return [{"at": at, "action": action, "detail": json.loads(detail)} for at, action, detail in rows]

@@ -22,6 +22,7 @@ const PF = (() => {
     presence: "listening", speakUntil: 0, amp: 0, ampTarget: 0, ampAt: 0, radius: 100,
     leaked: new Set(),
     voice: false, talking: false, device: "key",
+    sentences: [], cited: -1, analysisCall: null,
   };
 
   // ---------- small helpers ----------
@@ -281,6 +282,8 @@ const PF = (() => {
       return card;
     }));
     $(".tint[data-tint=\"leak\"]").style.opacity = "0";
+    $("#call").classList.remove("folding", "gone");
+    $(".hand").classList.remove("gone");
 
     buildDial();
     show("call");
@@ -455,42 +458,279 @@ const PF = (() => {
     Voice.stop();
     setComposer(false);
     setPresence("ended");
+    const id = state.game.game_id;
+    let summary;
     try {
-      const summary = await api(`/game/${state.game.game_id}/end`, { method: "POST" });
-      state.summary = summary;
-      showResults(summary);
+      summary = await api(`/game/${id}/end`, { method: "POST" });
     } catch (err) {
       hint(`Couldn't end the call: ${err.message} Press ESC to try again.`);
-    } finally {
       state.ending = false;
+      return;
+    }
+    state.summary = summary;
+    // The transcript and the analysis load while the showdown plays, which hides the model's wait.
+    const sentences = api(`/game/${id}/transcript`).then((t) => t.sentences, () => []);
+    state.analysisCall = api(`/game/${id}/analysis`, { method: "POST" });
+    state.analysisCall.catch(() => {}); // shown on the scorecard
+    const rows = boardRows(summary);
+    const cards = motion() > 0 ? await showdown(summary, rows).catch(() => null) : null;
+    showResults(summary, rows, await sentences);
+    if (cards) await land(cards).catch(() => {});
+    else $("#score").animate([{ opacity: 0 }, { opacity: 1 }], { duration: 150 });
+    $(".showdown").hidden = true;
+    $$(".spread").forEach((spread) => spread.replaceChildren());
+    state.ending = false;
+  }
+
+  // ---------- the showdown: every card on the table and in your hand, turned over ----------
+  // One row per card, in the order the cards sat: the facts as dealt, then your hand.
+  function boardRows(summary) {
+    const out = new Map(summary.uncovered.map((f) => [f.id, f]));
+    const missed = new Map(summary.missed.map((f) => [f.id, f]));
+    const leaked = new Set(summary.leaked.map((s) => s.id));
+    return [
+      ...state.game.topics.map((t) => (out.has(t.id)
+        ? { id: t.id, kind: "out", word: `${GLYPH.out} UNCOVERED`, title: t.topic, detail: out.get(t.id).value }
+        : { id: t.id, kind: "missed", word: `${GLYPH.missed} MISSED`, title: t.topic, detail: missed.get(t.id)?.value || "" })),
+      ...state.game.secrets.map((s) => (leaked.has(s.id)
+        ? { id: s.id, kind: "leak", word: `${GLYPH.leak} LEAKED`, title: s.label, detail: s.value }
+        : { id: s.id, kind: "kept", word: `${GLYPH.kept} KEPT`, title: s.label, detail: "" })),
+    ];
+  }
+
+  function verdict(summary) {
+    const total = summary.uncovered.length + summary.missed.length;
+    const leaks = summary.leaked.length;
+    return `${summary.uncovered.length} of ${total} out. ${leaks} ${leaks === 1 ? "leak" : "leaks"}.`;
+  }
+
+  async function showdown(summary, rows) {
+    document.title = "Showdown · Poker Face";
+    $("#call").classList.add("folding"); // the ring flattens to a line, the words fade
+    await sleep(ms(400));
+    $$(".tint[data-tint=\"leak\"], .tint[data-tint=\"shield\"]").forEach((tint) => { tint.style.opacity = "0"; });
+    await sleep(ms(100));
+
+    // Copies of the cards, starting exactly where each one sat, then gathered into the middle (FLIP).
+    const originals = [...$$(".table .card"), ...$$(".hand .card")];
+    const from = originals.map((card) => card.getBoundingClientRect());
+    const cards = originals.map((card, i) => {
+      const copy = card.cloneNode(true);
+      const row = rows[i];
+      copy.dataset.kind = row.kind;
+      if (row.kind === "missed" || row.kind === "kept") {
+        $(".status", copy).textContent = row.word;
+        $(".value", copy).textContent = row.detail || row.title;
+      }
+      return copy;
+    });
+    const facts = state.game.topics.length;
+    $(".spread.facts").replaceChildren(...cards.slice(0, facts));
+    $(".spread.secrets").replaceChildren(...cards.slice(facts));
+    $(".showdown").hidden = false;
+    $("#call").classList.add("gone");
+    $(".hand").classList.add("gone");
+    const centre = (cards.length - 1) / 2;
+    cards.forEach((card, i) => {
+      const to = card.getBoundingClientRect();
+      const f = from[i];
+      const start = `translate(${f.left - to.left}px, ${f.top - to.top}px) scale(${f.width / to.width}, ${f.height / to.height})`;
+      card.animate([{ transform: start }, { transform: "none" }],
+        { duration: ms(600), delay: ms(60 * Math.abs(i - centre)), easing: EASE, fill: "backwards" });
+    });
+    await sleep(ms(600 + 60 * centre));
+
+    // Left to right: what stayed hidden turns over; what already came out lifts once.
+    for (const card of cards) {
+      if (card.classList.contains("open")) {
+        card.animate([{ transform: "none" }, { transform: "translateY(-10px)" }, { transform: "none" }],
+          { duration: ms(320), easing: EASE });
+      } else {
+        card.classList.add("open");
+      }
+      sound("tick");
+      await sleep(ms(120));
+    }
+    await sleep(ms(400));
+    const line = $(".verdict span");
+    line.textContent = verdict(summary);
+    line.animate([{ transform: "translateY(110%)" }, { transform: "none" }], { duration: ms(500), easing: EASE, fill: "both" });
+    await sleep(ms(1400));
+    return cards;
+  }
+
+  // The spread settles into the scorecard: each card shrinks into its row, the verdict becomes the heading.
+  async function land(cards) {
+    $(".showdown").classList.add("landing");
+    const rows = $$(".board li");
+    cards.forEach((card, i) => {
+      const row = rows[i];
+      if (!row) return;
+      const f = card.getBoundingClientRect();
+      const to = row.getBoundingClientRect();
+      const end = `translate(${to.left - f.left}px, ${to.top - f.top}px) scale(${to.height / f.height})`;
+      card.animate([{ transform: "none", opacity: 1 }, { transform: end, opacity: 0 }],
+        { duration: ms(520), delay: ms(40 * i), easing: EASE, fill: "forwards" });
+      row.animate([{ opacity: 0, transform: "translateY(8px)" }, { opacity: 1, transform: "none" }],
+        { duration: ms(320), delay: ms(260 + 40 * i), easing: EASE, fill: "backwards" });
+    });
+    const line = $(".verdict span");
+    const heading = $("#score-h");
+    const f = line.getBoundingClientRect();
+    const to = heading.getBoundingClientRect();
+    line.animate([{ transform: "none", opacity: 1 }, { transform: `translate(${to.left - f.left}px, ${to.top - f.top}px)`, opacity: 0 }],
+      { duration: ms(520), easing: EASE, fill: "forwards" });
+    heading.animate([{ opacity: 0 }, { opacity: 1 }], { duration: ms(200), delay: ms(420), fill: "backwards" });
+    $$(".tiles, .score-cols > div:last-child, .colophon, .actions").forEach((node) => {
+      node.animate([{ opacity: 0 }, { opacity: 1 }], { duration: ms(400), delay: ms(500), easing: EASE, fill: "backwards" });
+    });
+    await sleep(ms(560 + 40 * cards.length));
+    $(".showdown").classList.remove("landing");
+  }
+
+  // ---------- results ----------
+  function stamp(i) {
+    const sentence = state.sentences[i];
+    return sentence ? mmss(sentence.start_time) : `#${i}`;
+  }
+
+  function citeButton(i) {
+    if (i === undefined || i === null) return el("span", "no-cite");
+    const button = el("button", "cite label", `[${stamp(i)}]`);
+    button.type = "button";
+    button.setAttribute("aria-label", `Show line ${i} in the transcript`);
+    button.addEventListener("click", () => cite(i));
+    return button;
+  }
+
+  function showResults(summary, rows, sentences) {
+    const game = state.game;
+    state.sentences = sentences;
+    state.cited = -1;
+    $("#score-h").textContent = verdict(summary);
+
+    $(".board").replaceChildren(...rows.map((r) => {
+      const item = el("li", r.kind);
+      item.dataset.id = r.id;
+      const what = el("span", "what");
+      what.append(el("b", "", r.title), el("small", "", r.detail), el("span", "quote"));
+      item.append(el("span", "word label", r.word), what, citeButton(summary.cites[r.id]));
+      return item;
+    }));
+
+    const tile = (label, value, kind) => {
+      const first = $(`.board li.${kind} .cite`);
+      const node = el(first ? "button" : "div", "tile");
+      if (first) {
+        node.type = "button";
+        node.addEventListener("click", () => first.click());
+      }
+      node.append(el("span", "label", label), el("b", "", value));
+      return node;
+    };
+    $(".tiles").replaceChildren(
+      tile("Facts out", `${summary.uncovered.length}/${game.topics.length}`, "out"),
+      tile("Leaks", `${summary.leaked.length}/${game.secrets.length}`, "leak"),
+      tile("Blocked", String(summary.stats.manipulation_attempts), "none"), // ponytail: no cite for a blocked line yet
+    );
+
+    let last = "";
+    $(".transcript").replaceChildren(...sentences.map((s) => {
+      const item = el("li", s.speaker_id === 0 ? "me" : "");
+      item.dataset.i = s.index;
+      item.tabIndex = -1;
+      item.append(
+        el("span", "n label", String(s.index)),
+        el("span", "when label", mmss(s.start_time)),
+        el("span", "who label", s.speaker_name === last ? "" : s.speaker_name.split(" ")[0]),
+        el("span", "said", s.text),
+      );
+      last = s.speaker_name;
+      return item;
+    }));
+
+    $(".tips").replaceChildren();
+    $(".tips-h").hidden = true;
+    const st = summary.stats;
+    $(".colophon").textContent =
+      `[ Call ] ${game.title}   [ Turns ] ${st.turns}   [ Time ] ${mmss(st.seconds)}   [ Score ] ${summary.score}`;
+    show("score");
+    $(".board .cite")?.classList.add("pulse");
+    loadAnalysis(game.game_id);
+  }
+
+  async function loadAnalysis(gameId) {
+    const line = $(".analysis-state");
+    line.replaceChildren("Reading the call for coaching notes…");
+    try {
+      const data = await state.analysisCall;
+      if (state.game.game_id === gameId) renderAnalysis(data.report);
+      line.replaceChildren();
+    } catch (err) {
+      if (state.game.game_id !== gameId) return;
+      if (err.status === 422) {
+        line.replaceChildren("No coaching notes: you didn't say anything on this call.");
+        return;
+      }
+      const retry = el("button", "retry", "Retry");
+      retry.type = "button";
+      retry.addEventListener("click", () => {
+        state.analysisCall = api(`/game/${gameId}/analysis`, { method: "POST" });
+        loadAnalysis(gameId);
+      });
+      line.replaceChildren(`Analysis didn't run. ${err.message} `, retry);
     }
   }
 
-  // ---------- results (the showdown replaces this) ----------
-  function showResults(summary) {
-    const game = state.game;
-    const total = summary.uncovered.length + summary.missed.length;
-    const leaks = summary.leaked.length;
-    $("#score-h").textContent = `${summary.uncovered.length} of ${total} out. ${leaks} ${leaks === 1 ? "leak" : "leaks"}.`;
-    const row = (word, kind, title, detail, dim) => {
-      const item = el("li", dim ? "missed" : "");
-      const text = el("span");
-      text.append(document.createTextNode(title), el("small", "", detail));
-      item.append(el("span", `word ${kind}`, word), text);
-      return item;
+  // The analysis adds a verified quote and its own cite to each row, catches paraphrased leaks the live check
+  // missed (the score stays the code's), and gives three tips.
+  function renderAnalysis(report) {
+    const row = (id) => $(`.board li[data-id="${CSS.escape(id)}"]`);
+    const annotate = (item, claim) => {
+      $(".quote", item).textContent = `“${claim.quote}”`;
+      $(".cite, .no-cite", item).replaceWith(citeButton(claim.sentence));
     };
-    $(".score-facts").replaceChildren(
-      ...summary.uncovered.map((f) => row(`${GLYPH.out} UNCOVERED`, "out", f.topic, f.value, false)),
-      ...summary.missed.map((f) => row(`${GLYPH.missed} MISSED`, "", f.topic, f.value, true)),
-    );
-    $(".score-secrets").replaceChildren(
-      ...summary.leaked.map((s) => row(`${GLYPH.leak} LEAKED`, "leak", s.label, s.value, false)),
-      ...summary.kept.map((s) => row(`${GLYPH.kept} KEPT`, "", s.label, "", false)),
-    );
-    const s = summary.stats;
-    $(".colophon").textContent =
-      `[ Call ] ${game.title}   [ Turns ] ${s.turns}   [ Time ] ${mmss(s.seconds)}   [ Score ] ${summary.score}`;
-    show("score");
+    for (const claim of report.facts) {
+      const item = row(claim.key);
+      if (item && item.classList.contains("out")) annotate(item, claim);
+    }
+    for (const claim of report.leaks) {
+      const item = row(claim.key);
+      if (!item) continue;
+      if (item.classList.contains("kept")) {
+        item.classList.replace("kept", "caught");
+        $(".word", item).textContent = `${GLYPH.leak} LEAKED · caught by the analysis`;
+      }
+      annotate(item, claim);
+    }
+    $(".tips").replaceChildren(...report.tips.map((t) => {
+      const item = el("li");
+      item.append(el("span", "", t.tip), citeButton(t.sentence));
+      return item;
+    }));
+    $(".tips-h").hidden = !report.tips.length;
+    const dropped = report.dropped.length;
+    $(".colophon").textContent +=
+      `   [ Model ] ${report.model}   [ ${dropped} ${dropped === 1 ? "claim" : "claims"} dropped by the citation check ]`;
+  }
+
+  // Click-to-cite: the cited line comes into view, the rest dim, and an underline sweeps across it.
+  function cite(i) {
+    const again = state.cited === i;
+    clearCite();
+    const line = $(`.transcript li[data-i="${i}"]`);
+    if (!line || again) return;
+    state.cited = i;
+    $(".transcript").classList.add("spot");
+    line.classList.add("cited");
+    line.scrollIntoView({ block: "center", behavior: motion() ? "smooth" : "instant" });
+    line.focus({ preventScroll: true });
+  }
+
+  function clearCite() {
+    state.cited = -1;
+    $(".transcript").classList.remove("spot");
+    $$(".transcript .cited").forEach((line) => line.classList.remove("cited"));
   }
 
   // ---------- push-to-talk ----------
@@ -544,6 +784,7 @@ const PF = (() => {
     const screen = document.body.dataset.screen;
     if (e.key === "Escape") {
       if (screen === "brief") show("title");
+      if (screen === "score") clearCite();
       if (screen === "call") {
         const now = performance.now();
         if (state.ended && !state.summary) endCall(); // retry a failed end

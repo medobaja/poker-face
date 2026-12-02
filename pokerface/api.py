@@ -17,10 +17,12 @@ from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
+from .analyze import analyze, briefing
 from .engine import MAX_CHARS, Game, GameOver, Turn, end_game, new_game, play_turn
+from .llm import LLMError
 from .scenario import Scenario, load_scenario, scenario_ids
 from .store import Store
-from .transcript import to_fireflies
+from .transcript import cites, to_fireflies
 
 WEB = Path(__file__).parent / "web"
 # Windows can map .js to text/plain in its registry, and with nosniff the browser would then refuse the script.
@@ -83,7 +85,14 @@ def turn_view(scenario: Scenario, game: Game, turn: Turn) -> dict:
     }
 
 
-def create_app(store: Store, llm) -> FastAPI:
+def review_view(review: dict) -> dict:
+    return {"report": review["report"], "draft": review["draft"],
+            "review": {"status": review["status"], "delivery": review["delivery"]}}
+
+
+def create_app(store: Store, llm, analyst=None) -> FastAPI:
+    """`analyst` reviews finished calls (temperature 0 in the CLI); it defaults to `llm`."""
+    analyst = analyst or llm
     app = FastAPI(title="Poker Face", version="0.1.0")
     # Local only: refuse other Host names, so a web page can't use DNS rebinding to spend the player's Gemini quota.
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost", "testserver"])
@@ -103,6 +112,8 @@ def create_app(store: Store, llm) -> FastAPI:
         return response
     # ponytail: one turn at a time across all games, fine on one laptop; per-game locks if it's ever hosted
     turn_lock = threading.Lock()
+    # Its own lock, so a 30 s analysis never holds up a turn, and a double click can't pay for two analyses.
+    review_lock = threading.Lock()
 
     def find(game_id: str) -> tuple[Scenario, Game]:
         game = store.load_game(game_id)
@@ -123,6 +134,7 @@ def create_app(store: Store, llm) -> FastAPI:
             raise HTTPException(404, f"No scenario {body.scenario!r}.") from None
         game = new_game(scenario, time_limit_s=body.time_limit_s)
         store.save_game(game)
+        store.log(game.id, "game_started", scenario=scenario.id, time_limit_s=game.time_limit_s)
         return brief(scenario, game)
 
     @app.post("/game/{game_id}/turn")
@@ -142,9 +154,40 @@ def create_app(store: Store, llm) -> FastAPI:
     def end(game_id: str) -> dict:
         with turn_lock:
             scenario, game = find(game_id)
+            first = game.ended_at is None
             summary = end_game(scenario, game)
             store.save_game(game)
-        return summary
+            if first:
+                store.log(game_id, "game_ended", turns=len(game.turns), score=summary["score"],
+                          uncovered=sorted(game.uncovered), leaked=sorted(game.leaked))
+        return {**summary, "cites": cites(scenario, game)}
+
+    @app.post("/game/{game_id}/analysis")
+    def analysis(game_id: str) -> dict:
+        """Review the finished call: run once, then served from the store with no model call."""
+        with review_lock:
+            scenario, game = find(game_id)
+            if game.ended_at is None:
+                raise HTTPException(409, "The call is still on. End it first.")
+            if review := store.load_review(game_id):
+                return review_view(review)
+            try:
+                report = analyze(analyst, to_fireflies(scenario, game), scenario.player_label, scenario)
+            except ValueError:
+                raise HTTPException(422, "You said nothing on this call, so there's nothing to review.") from None
+            except LLMError as exc:
+                store.log(game_id, "analysis_failed", error=type(exc).__name__)
+                raise HTTPException(503, "The analysis model didn't answer. Try again in a moment.") from None
+            store.save_review(game_id, report.to_dict(), briefing(report))
+            v = report.verified
+            store.log(game_id, "analysis", model=report.model, cached=report.cached, facts=len(v.facts),
+                      leaks=len(v.leaks), tips=len(v.tips), dropped=len(v.dropped))
+            return review_view(store.load_review(game_id))
+
+    @app.get("/game/{game_id}/audit")
+    def audit(game_id: str) -> list[dict]:
+        find(game_id)
+        return store.audit(game_id)
 
     @app.get("/game/{game_id}/transcript")
     def transcript(game_id: str) -> dict:

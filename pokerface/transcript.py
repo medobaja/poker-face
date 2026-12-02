@@ -7,6 +7,7 @@ speakers, and sentences with index, speaker_name, speaker_id, text, raw_text, st
 import re
 from datetime import UTC, datetime
 
+from .detect import Spoken
 from .engine import Game
 from .scenario import Scenario
 
@@ -54,14 +55,38 @@ def build(call_id: str, title: str, started_at: float, speakers: list[str], line
     }
 
 
-def to_fireflies(scenario: Scenario, game: Game) -> dict:
-    c = scenario.character
-    lines = [(1, c.opening, 0.0)]
+def call_lines(scenario: Scenario, game: Game) -> list[tuple[int, str, float]]:
+    """Every line of the call in order: the opening, then turn n's player line at 2n - 1 and its reply at 2n."""
+    lines = [(1, scenario.character.opening, 0.0)]
     for t in game.turns:
         # The player's line ends when they send it. The character starts talking when the reply arrives.
         lines += [(0, t.player, t.sent_s - len(t.player.split()) / WORDS_PER_SECOND), (1, t.reply, t.reply_s)]
+    return lines
+
+
+def to_fireflies(scenario: Scenario, game: Game) -> dict:
+    c = scenario.character
     title = f"Poker Face: {scenario.title} with {c.name}"
-    return build(game.id, title, game.started_at, [scenario.player_label, c.name], lines)
+    return build(game.id, title, game.started_at, [scenario.player_label, c.name], call_lines(scenario, game))
+
+
+def cites(scenario: Scenario, game: Game) -> dict[str, int]:
+    """For each fact that came out and each secret that slipped, the transcript sentence where it happened.
+
+    The sentence of that turn's line (the reply for a fact, the player's line for a secret) whose words match the
+    clue, else the line's first sentence. Counted by code, so the scorecard can cite it even with no analysis.
+    """
+    texts = [text for _, text, _ in call_lines(scenario, game)]
+    starts = [0]
+    for text in texts:
+        starts.append(starts[-1] + len(split_sentences(text)))
+
+    def find(clue, line: int) -> int:
+        parts = split_sentences(texts[line])
+        return starts[line] + next((i for i, part in enumerate(parts) if clue.said_in(Spoken.of(part))), 0)
+
+    found = {f.id: find(f, 2 * game.uncovered[f.id]) for f in scenario.facts if f.id in game.uncovered}
+    return found | {s.id: find(s, 2 * game.leaked[s.id] - 1) for s in scenario.secrets if s.id in game.leaked}
 
 
 def unwrap(data):

@@ -1,6 +1,6 @@
 import json
 
-from conftest import ScriptedLLM
+from conftest import GOOD_ANALYSIS, ScriptedLLM
 
 from pokerface import cli
 from pokerface.store import Store
@@ -64,13 +64,6 @@ def test_play_without_a_key_explains_what_to_do(tmp_path, monkeypatch, capsys):
     monkeypatch.delenv("GEMINI_API_KEY", raising=False)
     assert cli.main(["--db", str(tmp_path / "t.db"), "play"]) == 1
     assert "GEMINI_API_KEY" in capsys.readouterr().err
-
-
-GOOD_ANALYSIS = {
-    "facts": [], "signals": [], "tips": [{"tip": "Ask before you pitch.", "sentence": 0}],
-    "leaks": [{"key": "floor_price", "value": "hinted", "quote": "somewhere in the mid-twenties", "sentence": 3,
-               "admits": True}],
-}
 
 
 def test_the_analysis_after_a_game_catches_a_paraphrased_leak(tmp_path, clock):
