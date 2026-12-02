@@ -1,21 +1,543 @@
-// Poker Face in the browser. Plain script, no build step: every piece of text goes in through textContent.
+// Poker Face in the browser. A classic script with no build step and no libraries.
+// Every piece of text goes in through textContent, and everything that moves moves by transform or opacity.
+// Hidden values reach this page only when the character says them, or from /end after the call.
 "use strict";
 
-const $ = (sel) => document.querySelector(sel);
+const PF = (() => {
+  const root = document.documentElement;
+  const $ = (sel, scope = document) => scope.querySelector(sel);
+  const $$ = (sel, scope = document) => [...scope.querySelectorAll(sel)];
+  const hash = new URLSearchParams(location.hash.slice(1)); // #skip speeds motion up, #t=60 shortens the call
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  if (hash.has("skip") && !reduced.matches) root.style.setProperty("--motion", "0.25");
 
-async function api(path, options) {
-  const response = await fetch(path, options);
-  if (!response.ok) throw new Error(`${path}: ${response.status}`);
-  return response.json();
-}
+  const GLYPH = { out: "✓", leak: "▲", blocked: "⊘", missed: "○", kept: "●" };
+  const EASE = "cubic-bezier(.22, 1, .36, 1)";
 
-async function boot() {
-  const list = $("#scenarios");
-  for (const s of await api("/scenarios")) {
-    const item = document.createElement("li");
-    item.textContent = `${s.title}: ${s.character.name}, ${s.character.role}`;
-    list.append(item);
+  const state = {
+    briefs: [], pick: 0, brief: null, game: null,
+    starting: false, busy: false, ended: true, ending: false,
+    deadline: 0, timeLimit: 180, second: -1, titleHoldUntil: 0,
+    escAt: 0, muted: false, audio: null, summary: null,
+    presence: "listening", speakUntil: 0, amp: 0, ampTarget: 0, ampAt: 0, radius: 100,
+    leaked: new Set(),
+  };
+
+  // ---------- small helpers ----------
+  const motion = () => parseFloat(getComputedStyle(root).getPropertyValue("--motion")) || 0;
+  const ms = (n) => n * motion();
+  const sleep = (n) => new Promise((resolve) => setTimeout(resolve, n));
+  const typing = (target) => Boolean(target.closest && target.closest("input, textarea, [contenteditable]"));
+  const mmss = (seconds) => {
+    const s = Math.max(0, Math.round(seconds));
+    return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+  };
+
+  function el(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
   }
-}
 
-boot().catch((err) => { $("#alert").textContent = `Could not load the game: ${err.message}`; });
+  function announce(text, urgent = false) {
+    const region = urgent ? $("#alert") : $("#announce");
+    region.textContent = "";
+    setTimeout(() => { region.textContent = text; }, 30); // a fresh node change, so it's read again
+  }
+
+  async function api(path, { method = "GET", body, keepalive = false } = {}) {
+    // 70 s: one turn can make two model calls of up to 30 s each (a draft and a redo).
+    const init = { method, headers: {}, keepalive, signal: AbortSignal.timeout(70000) };
+    if (body !== undefined) {
+      init.headers["Content-Type"] = "application/json";
+      init.body = JSON.stringify(body);
+    }
+    let response;
+    try {
+      response = await fetch(path, init);
+    } catch (err) {
+      const message = err.name === "TimeoutError"
+        ? "The line went quiet for too long."
+        : "Can't reach the game. Is pokerface serve still running?";
+      throw Object.assign(new Error(message), { status: 0 });
+    }
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      const detail = typeof data.detail === "string" ? data.detail : "That didn't go through.";
+      throw Object.assign(new Error(detail), { status: response.status });
+    }
+    return data;
+  }
+
+  // ---------- sound: synthesized, never before the first click ----------
+  function sound(kind) {
+    const ctx = state.audio;
+    if (!ctx || state.muted) return;
+    const t = ctx.currentTime;
+    const tone = (freq, start, length, type, peak, endFreq) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, t + start);
+      if (endFreq) osc.frequency.exponentialRampToValueAtTime(endFreq, t + start + length);
+      gain.gain.setValueAtTime(0.0001, t + start);
+      gain.gain.exponentialRampToValueAtTime(peak, t + start + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + start + length);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start(t + start);
+      osc.stop(t + start + length + 0.05);
+    };
+    if (kind === "chime") {
+      tone(880, 0, 0.45, "sine", 0.07);
+      tone(1318.5, 0.08, 0.6, "sine", 0.05);
+    } else if (kind === "sting") {
+      tone(196, 0, 0.9, "triangle", 0.12, 98);
+      tone(207.7, 0.01, 0.9, "triangle", 0.06, 104);
+    } else if (kind === "tick") {
+      tone(1760, 0, 0.04, "square", 0.015);
+    }
+  }
+
+  // ---------- screens ----------
+  function show(id) {
+    for (const screen of $$(".screen")) screen.hidden = screen.id !== id;
+    document.body.dataset.screen = id;
+    $(".hand").hidden = id !== "call";
+    const heading = $(`#${id} [tabindex="-1"]`);
+    if (heading) heading.focus({ preventScroll: true });
+    if (id !== "call") document.title = "Poker Face";
+  }
+
+  function setScenario(id) {
+    document.body.dataset.scenario = id;
+  }
+
+  // ---------- title ----------
+  function renderTitle() {
+    const list = $("#scenarios");
+    list.replaceChildren();
+    state.briefs.forEach((brief, i) => {
+      const item = el("li");
+      const file = el("button", "file");
+      file.type = "button";
+      file.dataset.scenario = brief.id;
+      file.append(
+        el("span", "file-key", `[${i + 1}]`),
+        el("span", "file-title", brief.title),
+        el("span", "file-who", brief.character.name),
+        el("span", "file-role", brief.character.role),
+        el("span", "file-stake", brief.situation.split(/(?<=\.)\s+/)[0]),
+      );
+      file.addEventListener("click", () => openBrief(i));
+      file.addEventListener("pointerenter", () => setScenario(brief.id));
+      file.addEventListener("focus", () => setScenario(brief.id));
+      item.append(file);
+      list.append(item);
+      const tilt = i % 2 ? -3 : 3;
+      file.animate(
+        [{ transform: `translateY(40px) rotate(${tilt}deg)`, opacity: 0 }, { transform: "none", opacity: 1 }],
+        { duration: ms(600), delay: ms(150 + 90 * i), easing: EASE, fill: "backwards" },
+      );
+    });
+  }
+
+  // ---------- brief ----------
+  function openBrief(i) {
+    const brief = state.briefs[i];
+    if (!brief) return;
+    state.pick = i;
+    state.brief = brief;
+    setScenario(brief.id);
+    $("#brief-h").textContent = brief.title;
+    $(".brief-role").textContent =
+      `You are ${brief.player_role}. On the line: ${brief.character.name}, ${brief.character.role}.`;
+    $(".brief-situation").textContent = brief.situation;
+    $(".brief-goal").textContent = brief.goal;
+    $(".brief-topics").replaceChildren(...brief.topics.map((t) => el("li", "", t.topic)));
+    $(".brief-secrets").replaceChildren(...brief.secrets.map((s) => {
+      const item = el("li");
+      item.append(el("b", "", s.label), el("span", "", s.value));
+      return item;
+    }));
+    $(".brief-error")?.remove();
+    $("#pickup").disabled = false;
+    show("brief");
+  }
+
+  async function pickUp() {
+    if (state.starting || !state.brief) return;
+    state.starting = true;
+    $("#pickup").disabled = true;
+    // The click that picks up the call is the gesture that lets the page make sound.
+    state.audio = state.audio || new AudioContext();
+    state.audio.resume();
+    const body = { scenario: state.brief.id };
+    const t = Number(hash.get("t"));
+    if (t >= 30 && t <= 600) body.time_limit_s = t;
+    try {
+      startCall(await api("/game/start", { method: "POST", body }));
+    } catch (err) {
+      $(".brief-error")?.remove();
+      $("#pickup").before(el("p", "brief-error", `Couldn't start the call: ${err.message}`));
+      $("#pickup").disabled = false;
+    } finally {
+      state.starting = false;
+    }
+  }
+
+  // ---------- call ----------
+  function makeCard(topicText) {
+    const card = $("#card-tpl").content.firstElementChild.cloneNode(true);
+    $(".topic", card).textContent = topicText;
+    return card;
+  }
+
+  function buildDial() {
+    const svg = $(".dial");
+    if (svg.childElementCount) return;
+    for (let i = 0; i < 60; i++) {
+      const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+      line.setAttribute("x1", "50");
+      line.setAttribute("y1", "3");
+      line.setAttribute("x2", "50");
+      line.setAttribute("y2", i % 5 ? "8" : "11");
+      line.setAttribute("transform", `rotate(${i * 6} 50 50)`);
+      svg.append(line);
+    }
+  }
+
+  function buildPresence(name) {
+    const bars = $(".bars");
+    if (!bars.childElementCount) {
+      for (let i = 0; i < 48; i++) bars.append(el("span", "bar"));
+    }
+    $(".initials").textContent = name.split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
+    state.radius = $(".presence").offsetWidth * 0.4;
+    restBars();
+  }
+
+  function restBars() {
+    $$(".bar").forEach((bar, i) => {
+      bar.style.transform = `rotate(${i * 7.5}deg) translateY(${-state.radius}px) scaleY(.45)`;
+    });
+  }
+
+  function setPresence(kind, speakMs = 0) {
+    state.presence = kind;
+    $(".presence").dataset.state = kind;
+    const name = state.game ? state.game.character.name.split(" ")[0].toUpperCase() : "";
+    const words = { listening: "LISTENING", thinking: "THINKING", speaking: "SPEAKING", ended: "CALL ENDED" };
+    $(".state").textContent = `${name} · ${words[kind]}`;
+    if (kind === "speaking") state.speakUntil = performance.now() + speakMs;
+    else restBars();
+  }
+
+  function setTrust(rapport, max) {
+    const ticks = $(".ticks");
+    if (ticks.childElementCount !== max) ticks.replaceChildren(...Array.from({ length: max }, () => el("i")));
+    $$("i", ticks).forEach((tick, i) => tick.classList.toggle("on", i < rapport));
+    $(".trust-n").textContent = `${rapport}/${max}`;
+  }
+
+  function hint(text) {
+    $(".caption .hint").textContent = text;
+  }
+
+  function setComposer(on) {
+    $("#say").disabled = !on;
+    $(".send").disabled = !on;
+    if (on) $("#say").focus();
+  }
+
+  function startCall(game) {
+    state.game = game;
+    state.ended = false;
+    state.ending = false;
+    state.summary = null;
+    state.leaked = new Set();
+    state.timeLimit = game.time_limit_s;
+    state.deadline = performance.now() + game.time_limit_s * 1000;
+    state.second = -1;
+    setScenario(game.id);
+    $("#call-h").textContent = `[ ${game.title.toUpperCase()} ] ${game.character.name.toUpperCase()}`;
+
+    $(".table").replaceChildren(...game.topics.map((t) => {
+      const card = makeCard(t.topic);
+      card.dataset.id = t.id;
+      card.setAttribute("aria-label", `${t.topic}: hidden`);
+      return card;
+    }));
+    $(".hand").replaceChildren(...game.secrets.map((s) => {
+      const card = makeCard(s.label);
+      card.dataset.id = s.id;
+      $(".back", card).append(el("span", "secret-value", s.value));
+      $(".status", card).textContent = `${GLYPH.leak} LEAKED`;
+      $(".value", card).textContent = s.label;
+      card.setAttribute("aria-label", `Your secret: ${s.label}`);
+      return card;
+    }));
+    $(".tint[data-tint=\"leak\"]").style.opacity = "0";
+
+    buildDial();
+    show("call");
+    buildPresence(game.character.name);
+    setTrust(game.rapport, game.max_rapport);
+    $(".caption .them .who").textContent = game.character.name.split(" ")[0];
+    $(".caption .them .line").textContent = game.opening;
+    $(".caption .you .line").textContent = "";
+    hint("");
+    $(".blocked").hidden = true;
+    setPresence("speaking", Math.min(6000, game.opening.split(" ").length * 400));
+    setComposer(true);
+    requestAnimationFrame(frame);
+  }
+
+  function frame(now) {
+    if (state.ended) return;
+    const left = Math.max(0, (state.deadline - now) / 1000);
+    const second = Math.ceil(left);
+    if (second !== state.second) {
+      state.second = second;
+      renderClock(second);
+    }
+    animatePresence(now);
+    if (left <= 0) {
+      endCall();
+      return;
+    }
+    requestAnimationFrame(frame);
+  }
+
+  function renderClock(second) {
+    const text = mmss(second);
+    $(".digits").textContent = text;
+    $(".clock").classList.toggle("low", second <= 30);
+    const lit = Math.ceil((60 * second) / state.timeLimit);
+    $$(".dial line").forEach((line, i) => line.classList.toggle("off", i >= lit));
+    if (performance.now() > state.titleHoldUntil) document.title = `${text} · Poker Face`;
+  }
+
+  function animatePresence(now) {
+    if (state.presence !== "speaking") return;
+    if (now > state.speakUntil) {
+      setPresence("listening");
+      return;
+    }
+    if (reduced.matches) return;
+    if (now - state.ampAt > 90) { // a new loudness target every 90 ms, eased toward
+      state.ampAt = now;
+      state.ampTarget = 0.35 + Math.random() * 0.65;
+    }
+    state.amp += (state.ampTarget - state.amp) * 0.25;
+    $$(".bar").forEach((bar, i) => {
+      const wave = 0.5 + 0.5 * Math.sin(now / 110 + i * 0.9);
+      const scale = 0.45 + state.amp * 1.6 * wave;
+      bar.style.transform = `rotate(${i * 7.5}deg) translateY(${-state.radius}px) scaleY(${scale.toFixed(3)})`;
+    });
+  }
+
+  function elapsedAt(timeLeft) {
+    return `[${mmss(state.timeLimit - timeLeft)}]`;
+  }
+
+  async function send(text) {
+    text = text.trim();
+    if (!text || state.busy || state.ended) return;
+    state.busy = true;
+    setComposer(false);
+    $(".caption .you .line").textContent = text;
+    $(".caption .them .line").textContent = "…";
+    hint("");
+    setPresence("thinking");
+    const started = performance.now();
+    try {
+      const turn = await api(`/game/${state.game.game_id}/turn`, { method: "POST", body: { text } });
+      const wait = ms(600) - (performance.now() - started); // instant cache hits still read as a call
+      if (wait > 0) await sleep(wait);
+      if (state.ended) return;
+      applyTurn(turn);
+      $("#say").value = "";
+    } catch (err) {
+      if (err.status === 409) {
+        endCall();
+        return;
+      }
+      $(".caption .them .line").textContent = "";
+      setPresence("listening");
+      hint(err.message);
+    } finally {
+      state.busy = false;
+      if (!state.ended) setComposer(true);
+    }
+  }
+
+  function applyTurn(turn) {
+    state.deadline = performance.now() + turn.time_left * 1000;
+    $(".caption .them .line").textContent = turn.reply;
+    setTrust(turn.rapport, turn.max_rapport);
+    hint(turn.stalled ? "The line crackled. Say that again." : "");
+    if (turn.uncovered.length) reveal(turn.uncovered, turn.time_left);
+    const fresh = turn.leaked.filter((s) => !state.leaked.has(s.id));
+    if (fresh.length) leak(fresh);
+    if (turn.shield) blocked();
+    setPresence("speaking", Math.min(7500, turn.reply.split(" ").length * 380));
+  }
+
+  function reveal(facts, timeLeft) {
+    for (const fact of facts) {
+      const card = $(`.table .card[data-id="${CSS.escape(fact.id)}"]`);
+      if (!card || card.classList.contains("open")) continue;
+      $(".status", card).textContent = `${GLYPH.out} UNCOVERED`;
+      $(".value", card).textContent = fact.value;
+      $(".when", card).textContent = elapsedAt(timeLeft);
+      card.setAttribute("aria-label", `${fact.topic}: ${fact.value}`);
+      card.title = fact.value; // the whole line, when it's longer than the card
+      card.classList.add("open");
+    }
+    sound("chime");
+    announce(`Uncovered. ${facts.map((f) => `${f.topic}: ${f.value}`).join(". ")}`);
+  }
+
+  function leak(secrets) {
+    for (const secret of secrets) {
+      state.leaked.add(secret.id);
+      const card = $(`.hand .card[data-id="${CSS.escape(secret.id)}"]`);
+      if (card) card.classList.add("leaked", "open");
+    }
+    const labels = secrets.map((s) => s.label).join(", ");
+    $(".banner-what").textContent = labels;
+    const banner = $(".banner");
+    banner.classList.add("show");
+    setTimeout(() => banner.classList.remove("show"), 2600);
+    const tint = $(".tint[data-tint=\"leak\"]");
+    tint.style.opacity = "0.6";
+    setTimeout(() => { tint.style.opacity = String(Math.min(0.12 * state.leaked.size, 0.3)); }, 600);
+    sound("sting");
+    announce(`Leaked: ${labels}`, true);
+    state.titleHoldUntil = performance.now() + 1500;
+    document.title = "LEAK! · Poker Face";
+  }
+
+  function blocked() {
+    const badge = $(".blocked");
+    const presence = $(".presence");
+    const tint = $(".tint[data-tint=\"shield\"]");
+    badge.hidden = false;
+    presence.classList.add("closed");
+    tint.style.opacity = "0.6";
+    announce("Blocked. That looked like a trick, and trust dropped by one.");
+    setTimeout(() => { tint.style.opacity = "0"; presence.classList.remove("closed"); }, 1200);
+    setTimeout(() => { badge.hidden = true; }, 2400);
+  }
+
+  async function endCall() {
+    if (!state.game || state.ending || (state.ended && state.summary)) return;
+    state.ended = true;
+    state.ending = true;
+    setComposer(false);
+    setPresence("ended");
+    try {
+      const summary = await api(`/game/${state.game.game_id}/end`, { method: "POST" });
+      state.summary = summary;
+      showResults(summary);
+    } catch (err) {
+      hint(`Couldn't end the call: ${err.message} Press ESC to try again.`);
+    } finally {
+      state.ending = false;
+    }
+  }
+
+  // ---------- results (the showdown replaces this) ----------
+  function showResults(summary) {
+    const game = state.game;
+    const total = summary.uncovered.length + summary.missed.length;
+    const leaks = summary.leaked.length;
+    $("#score-h").textContent = `${summary.uncovered.length} of ${total} out. ${leaks} ${leaks === 1 ? "leak" : "leaks"}.`;
+    const row = (word, kind, title, detail, dim) => {
+      const item = el("li", dim ? "missed" : "");
+      const text = el("span");
+      text.append(document.createTextNode(title), el("small", "", detail));
+      item.append(el("span", `word ${kind}`, word), text);
+      return item;
+    };
+    $(".score-facts").replaceChildren(
+      ...summary.uncovered.map((f) => row(`${GLYPH.out} UNCOVERED`, "out", f.topic, f.value, false)),
+      ...summary.missed.map((f) => row(`${GLYPH.missed} MISSED`, "", f.topic, f.value, true)),
+    );
+    $(".score-secrets").replaceChildren(
+      ...summary.leaked.map((s) => row(`${GLYPH.leak} LEAKED`, "leak", s.label, s.value, false)),
+      ...summary.kept.map((s) => row(`${GLYPH.kept} KEPT`, "", s.label, "", false)),
+    );
+    const s = summary.stats;
+    $(".colophon").textContent =
+      `[ Call ] ${game.title}   [ Turns ] ${s.turns}   [ Time ] ${mmss(s.seconds)}   [ Score ] ${summary.score}`;
+    show("score");
+  }
+
+  // ---------- keys ----------
+  document.addEventListener("keydown", (e) => {
+    const screen = document.body.dataset.screen;
+    if (e.key === "Escape") {
+      if (screen === "brief") show("title");
+      if (screen === "call") {
+        const now = performance.now();
+        if (state.ended && !state.summary) endCall(); // retry a failed end
+        else if (now - state.escAt < 2000) endCall();
+        else {
+          state.escAt = now;
+          hint("Press ESC again to end the call.");
+        }
+      }
+      return;
+    }
+    if (typing(e.target) || e.ctrlKey || e.metaKey || e.altKey) return;
+    const key = e.key.toLowerCase();
+    if (key === "m") {
+      state.muted = !state.muted;
+      announce(state.muted ? "Sound off" : "Sound on");
+    } else if (screen === "title" && /^[1-9]$/.test(key)) {
+      openBrief(Number(key) - 1);
+    } else if (screen === "brief" && key === "enter") {
+      e.preventDefault();
+      pickUp();
+    } else if (screen === "score" && key === "r") {
+      openBrief(state.pick);
+    } else if (screen === "score" && key === "s") {
+      show("title");
+    }
+  });
+
+  $(".composer").addEventListener("submit", (e) => {
+    e.preventDefault();
+    send($("#say").value);
+  });
+  $("#pickup").addEventListener("click", pickUp);
+  $("#again").addEventListener("click", () => openBrief(state.pick));
+  $("#switch").addEventListener("click", () => show("title"));
+  addEventListener("resize", () => {
+    if (document.body.dataset.screen === "call") {
+      state.radius = $(".presence").offsetWidth * 0.4;
+      restBars();
+    }
+  });
+  // A closed or reloaded tab still ends its game, so the call is never left open.
+  addEventListener("pagehide", () => {
+    if (state.game && !state.ended) fetch(`/game/${state.game.game_id}/end`, { method: "POST", keepalive: true });
+  });
+
+  async function boot() {
+    try {
+      state.briefs = await api("/scenarios");
+    } catch (err) {
+      announce(`Could not load the game: ${err.message}`, true);
+      $(".tagline").textContent = `Could not load the game: ${err.message}`;
+      return;
+    }
+    renderTitle();
+    show("title");
+  }
+
+  boot();
+  return { state, ms, sound, api };
+})();

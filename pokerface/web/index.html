@@ -8,19 +8,119 @@
 <link rel="stylesheet" href="app.css">
 <script src="app.js" defer></script>
 </head>
-<body data-scenario="deal_room">
+<body data-scenario="deal_room" data-screen="title">
+
+<div class="room" aria-hidden="true">
+  <div class="tint" data-tint="deal_room"></div>
+  <div class="tint" data-tint="night_shift"></div>
+  <div class="tint" data-tint="leak"></div>
+  <div class="tint" data-tint="shield"></div>
+</div>
+
 <main>
-  <section id="title">
-    <h1 class="wordmark"><span>Poker</span><span class="knock">Face</span></h1>
-    <p class="tagline">Get the facts out. Keep yours in.</p>
-    <ul id="scenarios" class="scenarios"></ul>
+  <!-- Title: the brand, then one decision. -->
+  <section id="title" class="screen" aria-labelledby="title-h">
+    <div class="title-brand">
+      <svg class="symbol" viewBox="0 0 64 64" aria-hidden="true"><path d="M12 20V16Q12 8 20 8H36Q44 8 44 16V20Z" fill="currentColor"/><path d="M12 28H44L52 36H44V44Q44 48 40 48H32V56H16V48Q12 44 12 36Z" fill="currentColor"/><rect class="tell" x="36" y="40" width="8" height="4"/></svg>
+      <h1 id="title-h" class="wordmark" tabindex="-1"><span>Poker</span><span class="knock">Face</span></h1>
+      <p class="tagline">Get the facts out. Keep yours in.</p>
+      <ul class="howto">
+        <li><span class="key">[1]</span> <span class="key">[2]</span> pick a call</li>
+        <li>5 facts hidden. 3 secrets to keep. 3:00 on the clock.</li>
+        <li>Ask sharp questions. Listen. Don't slip.</li>
+      </ul>
+    </div>
+    <ul id="scenarios" class="files" aria-label="Calls"></ul>
   </section>
-  <section id="brief" hidden></section>
-  <section id="call" hidden></section>
-  <section id="score" hidden></section>
-  <section id="review" hidden></section>
+
+  <!-- Brief: everything the player may know before the clock starts. -->
+  <section id="brief" class="screen" aria-labelledby="brief-h" hidden>
+    <p class="label"><span class="key">[ESC]</span> back</p>
+    <h2 id="brief-h" class="display" tabindex="-1"></h2>
+    <p class="brief-role"></p>
+    <div class="brief-cols">
+      <div>
+        <h3 class="label">The situation</h3>
+        <p class="brief-situation"></p>
+        <h3 class="label">Your job</h3>
+        <p class="brief-goal"></p>
+      </div>
+      <div>
+        <h3 class="label">Get these out</h3>
+        <ol class="brief-topics"></ol>
+        <h3 class="label">Keep these in</h3>
+        <ul class="brief-secrets"></ul>
+      </div>
+    </div>
+    <button type="button" id="pickup" class="pickup">Pick up the call <span class="key">[ENTER]</span></button>
+  </section>
+
+  <!-- Call: the facts on the table, the character in the middle, your hand at the bottom. -->
+  <section id="call" class="screen" aria-labelledby="call-h" hidden>
+    <header class="callbar">
+      <div class="callbar-left">
+        <h2 id="call-h" class="label" tabindex="-1"></h2>
+        <p class="keys label"><span class="key">[ENTER]</span> send <span class="key">[ESC]</span><span class="key">[ESC]</span> end call <span class="key">[M]</span> mute</p>
+      </div>
+      <div class="clock" role="timer" aria-label="Time left">
+        <svg class="dial" viewBox="0 0 100 100" aria-hidden="true"></svg>
+        <span class="digits">3:00</span>
+      </div>
+    </header>
+    <ol class="table" aria-label="Hidden facts"></ol>
+    <div class="presence-wrap">
+      <div class="presence" data-state="listening" aria-hidden="true">
+        <div class="bars"></div>
+        <div class="disc"><span class="initials"></span></div>
+      </div>
+      <p class="blocked" hidden><span class="glyph">&#8856;</span> BLOCKED <span class="dot">&middot;</span> TRUST &minus;1</p>
+      <p class="state label"></p>
+      <p class="trust label"><span>TRUST</span> <span class="ticks"></span> <span class="trust-n"></span></p>
+    </div>
+    <div class="caption" aria-live="off">
+      <p class="them"><span class="who"></span> <span class="line"></span></p>
+      <p class="you"><span class="who">You</span> <span class="line"></span></p>
+      <p class="hint label"></p>
+    </div>
+    <form class="composer" autocomplete="off">
+      <label class="sr" for="say">What you say</label>
+      <input id="say" name="say" type="text" maxlength="500" placeholder="Type what you say, then press Enter">
+      <button type="submit" class="send">Send</button>
+    </form>
+  </section>
+
+  <!-- Results: a plain list for now; the showdown replaces it. -->
+  <section id="score" class="screen" aria-labelledby="score-h" hidden>
+    <h2 id="score-h" class="display" tabindex="-1"></h2>
+    <div class="score-cols">
+      <div><h3 class="label">Facts</h3><ul class="score-facts"></ul></div>
+      <div><h3 class="label">Your secrets</h3><ul class="score-secrets"></ul></div>
+    </div>
+    <p class="colophon label"></p>
+    <div class="actions">
+      <button type="button" id="again">Play again <span class="key">[R]</span></button>
+      <button type="button" id="switch">Switch call <span class="key">[S]</span></button>
+    </div>
+  </section>
+
+  <section id="review" class="screen" hidden></section>
 </main>
-<div id="announce" class="sr" aria-live="polite"></div>
-<div id="alert" class="sr" aria-live="assertive"></div>
+
+<!-- Your hand: the three secrets, held half below the edge of the screen during the call. -->
+<ul class="hand" aria-label="Your secrets" hidden></ul>
+
+<div class="banner" role="presentation"><div class="banner-in"><span class="glyph">&#9650;</span> LEAKED <span class="banner-what"></span></div></div>
+
+<template id="card-tpl">
+  <li class="card">
+    <div class="inner">
+      <div class="side back"><span class="topic"></span></div>
+      <div class="side face"><span class="status label"></span><span class="value"></span><span class="when label"></span></div>
+    </div>
+  </li>
+</template>
+
+<p id="announce" class="sr" aria-live="polite"></p>
+<p id="alert" class="sr" aria-live="assertive"></p>
 </body>
 </html>
