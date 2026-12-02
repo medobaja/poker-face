@@ -35,6 +35,18 @@ def test_a_scripted_line_cannot_give_a_fact_away(scenario):
         Scenario.model_validate(data)
 
 
+@pytest.mark.parametrize("scenario_id", scenario_ids())
+def test_every_character_asks_for_a_voice(scenario_id):
+    assert load_scenario(scenario_id).character.voice
+
+
+def test_a_misspelled_character_field_is_rejected(scenario):
+    data = scenario.model_dump()
+    data["character"]["voices"] = ["Zira"]
+    with pytest.raises(ValidationError, match="voices"):
+        Scenario.model_validate(data)
+
+
 @pytest.mark.parametrize("name", ["nope", "../deal_room", "Deal_Room"])
 def test_unknown_or_unsafe_scenario_names(name):
     with pytest.raises(KeyError):

@@ -6,6 +6,7 @@
 <title>Poker Face</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="app.css">
+<script src="voice.js" defer></script>
 <script src="app.js" defer></script>
 </head>
 <body data-scenario="deal_room" data-screen="title">
@@ -53,6 +54,7 @@
       </div>
     </div>
     <button type="button" id="pickup" class="pickup">Pick up the call <span class="key">[ENTER]</span></button>
+    <p class="notice label">Voice typing uses your browser's speech service (Google in Chrome, Microsoft in Edge). Replies are spoken by a voice on this computer. Typing works everywhere.</p>
   </section>
 
   <!-- Call: the facts on the table, the character in the middle, your hand at the bottom. -->
@@ -60,7 +62,7 @@
     <header class="callbar">
       <div class="callbar-left">
         <h2 id="call-h" class="label" tabindex="-1"></h2>
-        <p class="keys label"><span class="key">[ENTER]</span> send <span class="key">[ESC]</span><span class="key">[ESC]</span> end call <span class="key">[M]</span> mute</p>
+        <p class="keys label"><span class="talk-key"><span class="key">[SPACE]</span> hold to talk</span> <span class="key">[ENTER]</span> send <span class="key">[ESC]</span><span class="key">[ESC]</span> end call <span class="key">[M]</span> mute</p>
       </div>
       <div class="clock" role="timer" aria-label="Time left">
         <svg class="dial" viewBox="0 0 100 100" aria-hidden="true"></svg>
@@ -83,10 +85,14 @@
       <p class="hint label"></p>
     </div>
     <form class="composer" autocomplete="off">
+      <button type="button" class="talk" aria-label="Hold to talk">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4M9 21h6"/></svg>
+      </button>
       <label class="sr" for="say">What you say</label>
       <input id="say" name="say" type="text" maxlength="500" placeholder="Type what you say, then press Enter">
       <button type="submit" class="send">Send</button>
     </form>
+    <p class="notice label">Voice typing uses your browser's speech service (Google in Chrome, Microsoft in Edge). Replies are spoken by a voice on this computer. Typing works everywhere.</p>
   </section>
 
   <!-- Results: a plain list for now; the showdown replaces it. -->

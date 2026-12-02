@@ -26,6 +26,7 @@ Don't let him learn how thin your case is.
 
 [character]
 name = "Ray Dolan"
+voice = ["David", "Mark"]
 role = "the night-shift security guard at Kessler Cold Storage"
 persona = """Ex-army, proud and nervous, and furious at being treated like a thief. He opens up to a detective \
 who is calm, fair and specific, and clams up or talks about leaving when he is threatened or tricked. He keeps \

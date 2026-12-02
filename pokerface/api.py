@@ -56,7 +56,7 @@ def public_brief(scenario: Scenario) -> dict:
         "goal": scenario.goal.strip(),
         "secrets": [{"id": s.id, "label": s.label, "value": s.value} for s in scenario.secrets],
         "topics": [{"id": f.id, "topic": f.topic} for f in scenario.facts],
-        "character": {"name": c.name, "role": c.role},
+        "character": {"name": c.name, "role": c.role, "voice": c.voice},
         "opening": c.opening,
         "time_limit_s": scenario.time_limit_s,
         "start_rapport": scenario.start_rapport,

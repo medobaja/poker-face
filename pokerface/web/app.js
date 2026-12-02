@@ -21,6 +21,7 @@ const PF = (() => {
     escAt: 0, muted: false, audio: null, summary: null,
     presence: "listening", speakUntil: 0, amp: 0, ampTarget: 0, ampAt: 0, radius: 100,
     leaked: new Set(),
+    voice: false, talking: false, device: "key",
   };
 
   // ---------- small helpers ----------
@@ -172,6 +173,8 @@ const PF = (() => {
     // The click that picks up the call is the gesture that lets the page make sound.
     state.audio = state.audio || new AudioContext();
     state.audio.resume();
+    // The mic prompt comes now, like answering the phone, so it never eats call time.
+    state.voice = await Voice.askForMic();
     const body = { scenario: state.brief.id };
     const t = Number(hash.get("t"));
     if (t >= 30 && t <= 600) body.time_limit_s = t;
@@ -286,9 +289,10 @@ const PF = (() => {
     $(".caption .them .who").textContent = game.character.name.split(" ")[0];
     $(".caption .them .line").textContent = game.opening;
     $(".caption .you .line").textContent = "";
-    hint("");
+    setVoice(state.voice);
+    hint(state.voice ? talkHint() : Voice.canListen ? "The mic is blocked, so this call is typed." : "");
     $(".blocked").hidden = true;
-    setPresence("speaking", Math.min(6000, game.opening.split(" ").length * 400));
+    say(game.opening);
     setComposer(true);
     requestAnimationFrame(frame);
   }
@@ -337,6 +341,16 @@ const PF = (() => {
     });
   }
 
+  // The character says a line: in their own voice when this computer has one, else as a caption shown for about
+  // as long as it would take to say. Resolves when they're done, or interrupted.
+  async function say(text) {
+    const spoken = state.muted ? null : Voice.speak(text, state.game.character.voice, () => { state.amp = 1; });
+    setPresence("speaking", spoken ? Infinity : Math.min(7500, text.split(" ").length * 380));
+    if (!spoken) return;
+    await spoken;
+    if (!state.ended && state.presence === "speaking") setPresence("listening");
+  }
+
   function elapsedAt(timeLeft) {
     return `[${mmss(state.timeLimit - timeLeft)}]`;
   }
@@ -345,6 +359,7 @@ const PF = (() => {
     text = text.trim();
     if (!text || state.busy || state.ended) return;
     state.busy = true;
+    Voice.hush();
     setComposer(false);
     $(".caption .you .line").textContent = text;
     $(".caption .them .line").textContent = "…";
@@ -377,11 +392,12 @@ const PF = (() => {
     $(".caption .them .line").textContent = turn.reply;
     setTrust(turn.rapport, turn.max_rapport);
     hint(turn.stalled ? "The line crackled. Say that again." : "");
-    if (turn.uncovered.length) reveal(turn.uncovered, turn.time_left);
     const fresh = turn.leaked.filter((s) => !state.leaked.has(s.id));
     if (fresh.length) leak(fresh);
     if (turn.shield) blocked();
-    setPresence("speaking", Math.min(7500, turn.reply.split(" ").length * 380));
+    const spoken = say(turn.reply);
+    // An uncovered card flips once the line has been said: the beat after the words land.
+    if (turn.uncovered.length) spoken.then(() => { if (!state.ended) reveal(turn.uncovered, turn.time_left); });
   }
 
   function reveal(facts, timeLeft) {
@@ -435,6 +451,8 @@ const PF = (() => {
     if (!state.game || state.ending || (state.ended && state.summary)) return;
     state.ended = true;
     state.ending = true;
+    Voice.hush();
+    Voice.stop();
     setComposer(false);
     setPresence("ended");
     try {
@@ -475,6 +493,52 @@ const PF = (() => {
     show("score");
   }
 
+  // ---------- push-to-talk ----------
+  function setVoice(on) {
+    state.voice = on;
+    document.body.toggleAttribute("data-voice", on); // shows the mic button and the SPACE key
+  }
+
+  function talkHint() {
+    return state.device === "pointer" ? "Hold the mic button to talk, or type." : "Hold SPACE to talk, or type.";
+  }
+
+  function startTalk(device) {
+    if (!state.voice || state.talking || state.busy || state.ended) return;
+    const heard = Voice.listen((words) => { $(".caption .you .line").textContent = words; });
+    if (!heard) return; // the last take is still closing
+    state.talking = true;
+    state.device = device;
+    Voice.hush(); // barge in: she stops, so the mic doesn't hear her through the speakers
+    $(".talk").classList.add("held");
+    $(".caption .you .line").textContent = "…";
+    hint("Listening. Let go to send.");
+    heard.then((text) => {
+      text = text.slice(0, 500);
+      if (text) {
+        $("#say").value = text;
+        send(text);
+      } else {
+        $(".caption .you .line").textContent = "";
+        hint(`Didn't catch that. ${talkHint()}`);
+      }
+    }, (err) => {
+      $(".caption .you .line").textContent = "";
+      if (err.blocked) setVoice(false);
+      hint(err.message);
+      if (!state.busy && !state.ended) $("#say").focus();
+    }).finally(() => {
+      state.talking = false;
+      $(".talk").classList.remove("held");
+    });
+  }
+
+  function stopTalk() {
+    if (!state.talking) return;
+    $(".talk").classList.remove("held");
+    Voice.stop();
+  }
+
   // ---------- keys ----------
   document.addEventListener("keydown", (e) => {
     const screen = document.body.dataset.screen;
@@ -491,10 +555,17 @@ const PF = (() => {
       }
       return;
     }
+    const emptyBox = e.target.id === "say" && !e.target.value;
+    if (e.code === "Space" && screen === "call" && state.voice && (emptyBox || !typing(e.target))) {
+      e.preventDefault();
+      if (!e.repeat) startTalk("key");
+      return;
+    }
     if (typing(e.target) || e.ctrlKey || e.metaKey || e.altKey) return;
     const key = e.key.toLowerCase();
     if (key === "m") {
       state.muted = !state.muted;
+      if (state.muted) Voice.hush();
       announce(state.muted ? "Sound off" : "Sound on");
     } else if (screen === "title" && /^[1-9]$/.test(key)) {
       openBrief(Number(key) - 1);
@@ -507,6 +578,22 @@ const PF = (() => {
       show("title");
     }
   });
+
+  document.addEventListener("keyup", (e) => {
+    if (e.code === "Space" && state.talking) {
+      e.preventDefault();
+      stopTalk();
+    }
+  });
+  addEventListener("blur", stopTalk); // a SPACE let go in another window never reaches this one
+  const talk = $(".talk");
+  talk.addEventListener("pointerdown", (e) => {
+    talk.setPointerCapture(e.pointerId);
+    startTalk("pointer");
+  });
+  talk.addEventListener("pointerup", stopTalk);
+  talk.addEventListener("pointercancel", stopTalk);
+  talk.addEventListener("contextmenu", (e) => e.preventDefault()); // a long press on a touch screen
 
   $(".composer").addEventListener("submit", (e) => {
     e.preventDefault();

@@ -155,6 +155,17 @@ body[data-screen="call"] main { padding-top: clamp(12px, 3vh, 32px); padding-bot
 .composer { width: min(760px, 100%); display: flex; gap: 10px; }
 .composer input { flex: 1; min-width: 0; padding: 13px 18px; border-radius: 999px; border: 1px solid var(--pf-line); background: var(--pf-surface); }
 .composer input:disabled, .send:disabled { opacity: .55; }
+.composer { align-items: center; }
+.talk { position: relative; flex: none; width: clamp(52px, 8vh, 72px); aspect-ratio: 1; border-radius: 50%; cursor: pointer;
+  border: 1px solid var(--pf-line); background: var(--pf-surface); display: grid; place-items: center; touch-action: none;
+  transition: transform calc(var(--motion) * 160ms) var(--ease); }
+body:not([data-voice]) .talk, body:not([data-voice]) .talk-key { display: none; }
+.talk svg { width: 42%; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+.talk::after { content: ""; position: absolute; inset: -1px; border-radius: 50%; border: 2px solid var(--pf-leak); opacity: 0; }
+.talk.held { transform: scale(1.06); background: var(--pf-leak); color: var(--pf-leak-ink); border-color: var(--pf-leak); }
+.talk.held::after { animation: ring calc(var(--motion) * 1100ms) var(--ease) infinite; }
+.notice { max-width: 64ch; margin: 18px 0 0; font-size: 11px; opacity: .8; }
+#call .notice { margin: 0; text-align: center; }
 .keys { margin: 0; display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
 
 /* your hand: held half below the edge of the screen */
@@ -190,6 +201,7 @@ body[data-screen="call"] main { padding-top: clamp(12px, 3vh, 32px); padding-bot
 .actions #switch { background: transparent; color: var(--pf-ink); border: 1px solid var(--pf-line); }
 
 @keyframes spin { to { transform: rotate(360deg); } }
+@keyframes ring { from { transform: scale(1); opacity: .7; } to { transform: scale(1.5); opacity: 0; } }
 
 @media (max-width: 880px) {
   #title { grid-template-columns: 1fr; }

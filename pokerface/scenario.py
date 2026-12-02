@@ -66,6 +66,7 @@ class Character(BaseModel):
     opening: str  # the first line of the call
     stall: str  # said when the model is unreachable, so the game never shows an error mid-call
     deflect: str  # said instead of a reply that would give away something still locked
+    voice: list[str] = []  # preferred local speech voices for the browser, by name fragment; never sent to the model
 
 
 class Scenario(BaseModel):

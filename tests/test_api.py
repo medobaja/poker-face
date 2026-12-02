@@ -102,7 +102,8 @@ def test_bad_requests(client):
 def test_scenarios_list_the_public_briefs_without_starting_a_game(client):
     briefs = client.get("/scenarios").json()
     assert [b["id"] for b in briefs] == scenario_ids()
-    assert briefs[0]["character"] == {"name": "Victoria Hale", "role": briefs[0]["character"]["role"]}
+    character = briefs[0]["character"]
+    assert character == {"name": "Victoria Hale", "role": character["role"], "voice": ["Zira"]}
     assert "game_id" not in briefs[0]
 
 

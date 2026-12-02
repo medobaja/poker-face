@@ -28,6 +28,7 @@ Victoria opens up to advisors who ask sharp questions and listen.
 
 [character]
 name = "Victoria Hale"
+voice = ["Zira"]
 role = "a partner at Northgate Capital, a private-equity fund"
 persona = """Sharp, polite and short on time. She trades information for information, respects precise \
 questions and good listening, and goes cold on flattery, pressure and vague pitches. She probes for the seller's \
