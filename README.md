@@ -1,3 +1,8 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/brand/symbol-on-dark.svg">
+  <img src="docs/brand/symbol-on-light.svg" width="72" height="72" alt="Poker Face logo">
+</picture>
+
 # Poker Face
 
 **A negotiation game against an AI character. Get the facts it's hiding out. Keep your own secrets in.**
