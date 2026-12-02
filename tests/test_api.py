@@ -1,5 +1,7 @@
 import json
 import sqlite3
+import threading
+import time
 
 import pytest
 from conftest import GOOD_ANALYSIS, WEBHOOK, Poster, ScriptedLLM
@@ -10,6 +12,8 @@ from pokerface.detect import Spoken
 from pokerface.llm import LLMError
 from pokerface.scenario import load_scenario, scenario_ids
 from pokerface.store import Store
+
+LOCAL = "http://127.0.0.1"  # the only host names the app answers to are its own
 
 
 @pytest.fixture
@@ -24,7 +28,7 @@ def analyst():
 
 @pytest.fixture
 def client(tmp_path, llm, analyst):
-    return TestClient(create_app(Store(tmp_path / "t.db"), llm, analyst))
+    return TestClient(create_app(Store(tmp_path / "t.db"), llm, analyst), base_url=LOCAL)
 
 
 def start(client):
@@ -124,9 +128,11 @@ def test_start_accepts_a_shorter_clock(client):
 def test_the_page_and_its_files_are_served_with_security_headers(client):
     page = client.get("/")
     assert page.status_code == 200 and page.headers["content-type"].startswith("text/html")
-    assert "default-src 'self'" in page.headers["content-security-policy"]
+    csp = "default-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+    assert page.headers["content-security-policy"] == csp  # pinned: a looser policy must show up in review
     assert page.headers["x-content-type-options"] == "nosniff"
     assert page.headers["permissions-policy"] == "microphone=(self)"
+    assert page.headers["referrer-policy"] == "no-referrer"
     types = {".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml"}
     for path in WEB.rglob("*"):
         if path.is_file() and path.suffix in types:
@@ -141,7 +147,10 @@ def test_posts_from_other_sites_are_refused(client):
     for origin in ["https://evil.example", "http://localhost:5173", "null"]:
         assert client.post("/game/start", json={}, headers={"Origin": origin}).status_code == 403
         assert client.post(f"/game/{game_id}/end", headers={"Origin": origin}).status_code == 403
-    assert client.post("/game/start", json={}, headers={"Origin": "http://testserver"}).status_code == 200
+    assert client.post("/game/start", json={}, headers={"Origin": LOCAL}).status_code == 200
+    host = {"Host": "127.0.0.1:8000"}  # another port on this machine is another site
+    assert client.post("/game/start", json={}, headers={**host, "Origin": "http://127.0.0.1:5173"}).status_code == 403
+    assert client.post("/game/start", json={}, headers={**host, "Origin": "http://127.0.0.1:8000"}).status_code == 200
 
 
 def played(client, *lines):
@@ -184,6 +193,28 @@ def test_a_model_failure_is_a_503_and_can_be_retried(client, analyst):
     assert ("analysis_failed", {"error": "LLMError"}) in actions and actions[-1][0] == "analysis"
 
 
+def test_two_analyses_at_once_pay_for_one(tmp_path, llm):
+    class SlowAnalyst(ScriptedLLM):
+        def complete(self, system, prompt, schema):
+            time.sleep(0.2)  # long enough for the second click to arrive while the model is still working
+            return super().complete(system, prompt, schema)
+
+    analyst = SlowAnalyst(GOOD_ANALYSIS)
+    app = create_app(Store(tmp_path / "a.db"), llm, analyst)
+    client = TestClient(app, base_url=LOCAL, raise_server_exceptions=False)
+    game_id, _ = played(client, "Honestly, they'd settle somewhere in the mid-twenties.")
+    codes = []
+    clicks = [
+        threading.Thread(target=lambda: codes.append(client.post(f"/game/{game_id}/analysis").status_code))
+        for _ in range(2)
+    ]
+    for click in clicks:
+        click.start()
+    for click in clicks:
+        click.join()
+    assert codes == [200, 200] and len(analyst.calls) == 1
+
+
 def test_analysis_reports_a_leak_the_live_check_missed(client):
     game_id, summary = played(client, "Honestly, they'd settle somewhere in the mid-twenties.")
     assert summary["leaked"] == []  # the score stays the code's
@@ -208,7 +239,8 @@ def test_the_audit_log_is_append_only(client, tmp_path):
     assert actions == ["game_started", "game_ended"]  # the second /end logs nothing
     store = Store(tmp_path / "audit.db")
     store.log("g", "game_started")
-    for sql in ["UPDATE audit SET action = 'x'", "DELETE FROM audit"]:
+    replace = "INSERT OR REPLACE INTO audit (id, at, game_id, action, detail) VALUES (1, 0, 'g', 'x', '{}')"
+    for sql in ["UPDATE audit SET action = 'x'", "DELETE FROM audit", replace]:
         with pytest.raises(sqlite3.IntegrityError, match="append-only"):
             store.db.execute(sql)
 
@@ -221,7 +253,8 @@ def poster():
 @pytest.fixture
 def hooked(tmp_path, llm, analyst, poster):
     """A client with a Discord webhook set; `poster` stands in for the network."""
-    return TestClient(create_app(Store(tmp_path / "h.db"), llm, analyst, webhook_url=WEBHOOK, post=poster))
+    app = create_app(Store(tmp_path / "h.db"), llm, analyst, webhook_url=WEBHOOK, post=poster)
+    return TestClient(app, base_url=LOCAL)
 
 
 def reviewed(client):
@@ -274,7 +307,7 @@ def test_the_review_needs_the_analysis_first(client):
 
 def test_approve_refuses_what_it_cannot_post_safely(hooked, poster):
     game_id, _ = reviewed(hooked)
-    for text in ["word " * 500, "They might go to twenty\nsix million."]:  # too long for Discord; a split figure
+    for text in ["word " * 500, "The floor is $2\n\n6M."]:  # too long for Discord; a figure split over two paragraphs
         assert hooked.post(f"/game/{game_id}/review/approve", json={"text": text}).status_code == 422
     assert poster.sent == []
 
@@ -287,3 +320,68 @@ def test_the_audit_log_never_holds_the_webhook_or_a_secret(hooked):
     assert "webhooks" not in json.dumps(log)
     details = Spoken.of(json.dumps([a["detail"] for a in log]))
     assert [s.id for s in load_scenario("deal_room").secrets if s.said_in(details)] == []
+    # Counts and ids only: a new field (the briefing text, say) has to be added here on purpose.
+    allowed = {
+        "game_started": {"scenario", "time_limit_s"},
+        "game_ended": {"turns", "score", "uncovered", "leaked"},
+        "analysis": {"model", "cached", "facts", "leaks", "tips", "dropped"},
+        "leak_check": {"masked", "removed", "ids"},
+        "approved": {"chars", "masked", "removed", "ids"},
+        "discord": {"status", "reason"},
+    }
+    assert {a["action"] for a in log} == set(allowed)
+    for a in log:
+        assert set(a["detail"]) == allowed[a["action"]], a["action"]
+
+
+@pytest.mark.parametrize("poster", [Poster(("unknown", "ReadTimeout"))])
+def test_a_post_with_no_answer_is_never_sent_again(hooked, poster):
+    game_id, draft = reviewed(hooked)
+    first = hooked.post(f"/game/{game_id}/review/approve", json={"text": draft}).json()
+    assert first["status"] == "unknown"
+    again = hooked.post(f"/game/{game_id}/review/approve", json={"text": draft})
+    detail = again.json()["detail"]  # the page reads "was already posted" as sent, anything else as maybe
+    assert again.status_code == 409 and "might be in the channel" in detail and "was already posted" not in detail
+    assert len(poster.sent) == 1
+
+
+def test_a_post_cut_off_midway_is_never_sent_again(tmp_path, llm, analyst):
+    def crash(url, text):
+        raise RuntimeError("the server stopped while posting")
+
+    app = create_app(Store(tmp_path / "c.db"), llm, analyst, webhook_url=WEBHOOK, post=crash)
+    client = TestClient(app, base_url=LOCAL, raise_server_exceptions=False)
+    game_id, draft = reviewed(client)
+    assert client.post(f"/game/{game_id}/review/approve", json={"text": draft}).status_code == 500
+    again = client.post(f"/game/{game_id}/review/approve", json={"text": draft})
+    assert again.status_code == 409 and "might be in the channel" in again.json()["detail"]
+
+
+def test_an_over_long_briefing_gets_a_readable_answer(hooked, poster):
+    game_id, draft = reviewed(hooked)
+    text = draft + "\n- More notes on the call." * 200  # past Discord's 2000 and the old 4000 cap
+    response = hooked.post(f"/game/{game_id}/review/approve", json={"text": text})
+    assert response.status_code == 422 and "Trim it" in response.json()["detail"] and not poster.sent
+
+
+def test_two_approvals_at_once_post_once(tmp_path, llm, analyst):
+    class SlowPoster(Poster):
+        def __call__(self, url, text):
+            time.sleep(0.2)  # long enough for the second click to arrive mid-post
+            return super().__call__(url, text)
+
+    poster = SlowPoster()
+    app = create_app(Store(tmp_path / "s.db"), llm, analyst, webhook_url=WEBHOOK, post=poster)
+    client = TestClient(app, base_url=LOCAL)
+    game_id, draft = reviewed(client)
+    codes = []
+
+    def approve():
+        codes.append(client.post(f"/game/{game_id}/review/approve", json={"text": draft}).status_code)
+
+    clicks = [threading.Thread(target=approve) for _ in range(2)]
+    for click in clicks:
+        click.start()
+    for click in clicks:
+        click.join()
+    assert sorted(codes) == [200, 409] and len(poster.sent) == 1

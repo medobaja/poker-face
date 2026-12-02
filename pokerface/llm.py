@@ -124,7 +124,8 @@ class GeminiLLM:
                 if left <= 0:
                     raise LLMError(f"Gemini didn't answer within {self.budget_s:.0f}s ({error})")
                 try:
-                    timeout = httpx.Timeout(min(12.0, left), connect=min(8.0, left))  # never run past the budget
+                    # Connect and read each get half of what's left, so together they never run past the budget.
+                    timeout = httpx.Timeout(min(12.0, left / 2), connect=min(8.0, left / 2))
                     return model, self._post(model, body, timeout)
                 except _Transient as exc:
                     error = exc

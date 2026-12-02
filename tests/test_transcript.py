@@ -2,7 +2,7 @@ import pytest
 from conftest import ScriptedLLM
 
 from pokerface.engine import new_game, play_turn
-from pokerface.transcript import read_fireflies, to_fireflies
+from pokerface.transcript import cites, read_fireflies, to_fireflies
 
 
 def test_a_game_becomes_a_fireflies_transcript_and_reads_back(scenario, clock):
@@ -47,3 +47,11 @@ def test_reading_something_that_is_not_a_transcript():
 def test_a_malformed_transcript_is_refused_with_a_clear_message(data):
     with pytest.raises(ValueError):
         read_fireflies(data)
+
+
+def test_cites_skip_a_turn_that_never_finished(scenario, clock):
+    game = new_game(scenario, now=clock())
+    play_turn(scenario, game, "Our floor is $26M.", ScriptedLLM("Noted."), now=clock)
+    before = cites(scenario, game)
+    game.leaked["q3_miss"] = 2  # saved by an older version before turn 2 was written
+    assert cites(scenario, game) == before and set(before) == {"floor_price"}

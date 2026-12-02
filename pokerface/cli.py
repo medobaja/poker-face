@@ -15,7 +15,7 @@ from .engine import GameOver, end_game, new_game, play_turn
 from .llm import LLMError, make_llm
 from .scenario import load_scenario, scenario_ids
 from .store import Store
-from .transcript import to_fireflies
+from .transcript import cites, to_fireflies
 
 ROOT = Path(__file__).resolve().parent.parent
 COLOR = sys.stdout.isatty() and not os.getenv("NO_COLOR")
@@ -124,7 +124,7 @@ def play(
             write(paint(f"(The call analysis didn't run: {exc})", DIM))
             return summary
         brief = out_dir / f"{game.id}.briefing.md"
-        brief.write_text(briefing(report), encoding="utf-8")
+        brief.write_text(briefing(report, cites(scenario, game)), encoding="utf-8")
         missed = [c for c in report.verified.leaks if c.key not in game.leaked]
         for c in missed:  # paraphrases the live regex can't catch, such as "somewhere in the mid-twenties"
             write(paint(f'  ! The analysis also caught a leak: {secrets[c.key].label}: "{c.quote}"', RED))

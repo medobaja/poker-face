@@ -97,7 +97,8 @@ def test_no_request_can_run_past_the_budget():
     times = iter([0.0, 25.0])  # 5s of the 30s budget left when the request starts
     llm, requests, _ = make(ok(REPLY), clock=lambda: next(times, 25.0))
     llm.complete("s", "p", CharacterReply)
-    assert requests[0].extensions["timeout"]["read"] == 5.0
+    timeout = requests[0].extensions["timeout"]
+    assert timeout["connect"] + timeout["read"] <= 5.0
 
 
 def test_a_missing_model_goes_straight_to_the_fallback():

@@ -198,9 +198,7 @@ def play_turn(scenario: Scenario, game: Game, text: str, llm, now=time.time) -> 
 
     n = len(game.turns) + 1
     spoken = Spoken.of(text)
-    leaked = [s.id for s in scenario.secrets if s.said_in(spoken)]
-    for secret_id in leaked:
-        game.leaked.setdefault(secret_id, n)  # the character hears it now and may use it in this very reply
+    leaked = [s.id for s in scenario.secrets if s.said_in(spoken)]  # the character hears it and may use it now
     injection = looks_like_injection(text)
     open_ids = {f.id for f in open_facts(scenario, game)}
     system, prompt = build_prompt(scenario, game, text, injection)
@@ -242,6 +240,8 @@ def play_turn(scenario: Scenario, game: Game, text: str, llm, now=time.time) -> 
     new = [f.id for f in scenario.facts if f.id in check.said and f.id not in game.uncovered]
     for fact_id in new:
         game.uncovered[fact_id] = n
+    for secret_id in leaked:  # recorded with the turn, so a call cut off mid-reply leaves no slip without a line
+        game.leaked.setdefault(secret_id, n)
 
     replied = now()
     fact_ids = {f.id for f in scenario.facts}

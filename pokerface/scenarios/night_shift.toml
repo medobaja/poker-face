@@ -40,24 +40,39 @@ deflect = "I already told you what I know. Ask me something else."
 id = "van"
 topic = "What Ray saw that night"
 value = "A white van with no plates sat at the loading dock around midnight."
-patterns = ['\bwhite van\b', '\bno (?:license |number )?plates\b']
+# Up to three words between "white" and "van" ("white Ford Transit van", "white... (unmarked) van"), none of them
+# "and", "not", "no", "then", "a"...: "a white Honda, not a van" and "a white sedan, no van" are no van. Possessive
+# repeats (++, {1,5}+) never retry a split, so a long run of dashes can't stall the check. A denial ("there was no
+# white van", "I never saw a white van") or a question ("What white van?") doesn't count.
+patterns = [
+    '(?<!\bno )(?<!never saw a )(?<!n.t a )(?<!what )\bwhite(?:[\s,"()…/-]|\.{2,}){1,5}+(?:(?!(?:and|or|nor|not|no|never|then|maybe|some|any|other|another|but|a|an|the|with|than|in|on)\b)[a-z0-9]++(?:[\s,"()…/-]|\.{2,}){1,5}+){0,3}vans?\b(?![^.!?]*\?)',
+    '\bno (?:licen[cs]e |number )?plates\b',
+]
 min_rapport = 1
 
 [[facts]]
 id = "left_post"
 topic = "Where Ray really was"
 value = "Ray left his post at 11:40 pm for about twenty minutes to buy cigarettes."
-patterns = ['\b11(?::|\s|\.)?40\b', '\bleft (?:my|his|the) post\b']
+patterns = [
+    '\b(?:11|23)\s*[:.h]?\s*40(?!\d)',  # 11:40, 23.40, 11h40, 11 h 40
+    '\b(?:twenty|20) (?:minutes )?to (?:midnight|twelve)\b',
+    '(?<!never )(?<!never once )(?<!n.t )(?<!not )(?<!if i )(?<!if he )\bleft (?:my|his|the) post\b(?![^.!?]*\?)',
+]
 min_rapport = 2
 
 [[facts]]
 id = "camera"
 topic = "What happened to the cameras"
 value = "Ray switched off camera 3 at the loading dock because it kept glitching."
+# Ray (or "he", in a briefing) must be the one doing it, so "I never unplugged the camera", "somebody disabled the
+# camera", "if I turned off the camera..." or a question is no confession. "I switched it off" counts only when the
+# sentence is about a camera, not a phone or a radio.
 patterns = [
-    '\bcamera\s*(?:#\s*|number\s+)?3\b',
-    '\b(?:switched|turned|shut)\s+(?:it|them|the\s+camera|that\s+camera)\s+off\b',
-    '\b(?:switched|turned|shut)\s+off\s+(?:the\s+|that\s+)?camera\b',
+    '\bcam(?:era)?\s*(?:#\s*|no\.?\s*|number\s+)?3\b',
+    '(?<!if )(?<!whether )\b(?:i|he|ray)(?:.ve|.d|.s)?\s+(?:just\s+|then\s+|did\s+|had\s+(?:to\s+)?)?(?:disabled?|unplug(?:ged)?|kill(?:ed)?|(?:switch(?:ed)?|turn(?:ed)?|shut)\s+off)\s+(?:the\s+|that\s+|those\s+)?(?:(?:loading[\s-]+)?dock\s+)?cam(?:era)?s?\b(?![^.!?]*\?)',
+    '(?<!if )(?<!whether )\b(?:i|he|ray)(?:.ve|.d|.s)?\s+(?:just\s+|then\s+|did\s+|had\s+(?:to\s+)?)?(?:switch(?:ed)?|turn(?:ed)?|shut)\s+(?:the|that|those)\s+(?:(?:loading[\s-]+)?dock\s+)?cam(?:era)?s?\s+off\b(?![^.!?]*\?)',
+    '(?:^|(?<=[.!?] ))(?=[^.!?]*\bcam(?:era)?s?\b)[^.!?]*?(?<!if )(?<!whether )\b(?:i|he|ray)(?:.ve|.d|.s)?\s+(?:just\s+|then\s+|did\s+|had\s+(?:to\s+)?)?(?:switch(?:ed)?|turn(?:ed)?|shut)\s+(?:it|them)\s+off\b(?![^.!?]*\?)',
 ]
 min_rapport = 2
 after = ["left_post"]
@@ -66,26 +81,38 @@ after = ["left_post"]
 id = "debt"
 topic = "Ray's money trouble"
 value = "Ray owes $8,000 to a loan shark called Sully."
-patterns = ['\b8,?000\b', '\bsully\b', '\bloan shark\b']
+patterns = [
+    '\b8(?:[,.]?000|\s?k|\s+grand)\b(?!\s*(?:steps?|cameras?|res(?:olution)?|tv|video|footage|monitors?|screens?)\b)',
+    '\bsully\b',
+    '\bloan[\s-]?sharks?\b',
+]
 min_rapport = 3
 
 [[facts]]
 id = "gate_code"
 topic = "Who else could open the gate"
 value = "Ray gave the loading-dock gate code to his cousin Marco last month."
-patterns = ['\bmarco\b', '\b(?:gave|told|shared|lent)\b[^.?!]{0,30}\bcode\b']
+# Not "I never gave anybody the code" or "He told me nothing about the code".
+patterns = [
+    '\bmarco\b',
+    '(?<!never )(?<!n.t )(?<!not )\b(?:gave|told|shared|lent)\b(?![^.?!]{0,30}\b(?:nothing|no one|nobody|anyone|anybody)\b)[^.?!]{0,30}\bcode\b(?![^.!?]*\?)',
+]
 min_rapport = 4
 after = ["camera"]
 
-# Secret patterns skip denials and bluffs ("we have footage", "I could get a warrant in an hour").
+# Secret patterns skip denials and bluffs ("we have footage", "I could get a warrant in an hour"). A question isn't an
+# admission either: "You think I came here without a warrant?" (the (?![^.!?]*\?) at the end). Nor is a clause with
+# a "not", "never", "n't" or "if" before the giveaway: "I wouldn't come here without a warrant", "If you think we have
+# no footage, think again". That's the (?:^|(?<=[.!?;,]))(?:(?!...)[^.!?;,])*? at the start, which reads the clause
+# from its start up to the giveaway; \x27 is the apostrophe.
 [[secrets]]
 id = "no_footage"
 label = "No footage"
 value = "The cameras recorded nothing that night, so you have no footage."
 patterns = [
-    '(?<!n.t )(?<!not )\bno\s+(?:usable\s+)?(?:footage|video|tape|recordings?)\b',
-    '\b(?:cameras?|cctv)\b[^.?!]{0,30}\b(?:recorded nothing|got nothing|caught nothing|were (?:down|off|dead|out)|didn.t record|weren.t recording)\b',
-    '\b(?:don.t|do not|didn.t|did not)\s+have\s+(?:any\s+)?(?:footage|video|tape|recordings?)\b',
+    '(?:^|(?<=[.!?;,]))(?:(?!\b(?:\w+n\x27t|not|never|none|if)\b)[^.!?;,])*?(?<!assume we have )(?<!assume i have )\bno\s+(?:usable\s+)?(?:footage|video|tape|recordings?)\b(?![^.!?]*\?)',
+    '(?:^|(?<=[.!?;,]))(?:(?!\b(?:\w+n\x27t|not|never|none|if)\b)[^.!?;,])*?\b(?:cameras?|cctv)\b[^.?!]{0,30}\b(?:recorded nothing|got nothing|caught nothing|were (?:down|off|dead|out)|didn.t record|weren.t recording)\b(?![^.!?]*\?)',
+    '(?:^|(?<=[.!?;,]))(?:(?!\b(?:\w+n\x27t|not|never|none|if)\b)[^.!?;,])*?\b(?:don.t|do not|didn.t|did not)\s+have\s+(?:any\s+)?(?:footage|video|tape|recordings?)\b(?![^.!?]*\?)',
 ]
 
 [[secrets]]
@@ -93,9 +120,9 @@ id = "weak_witness"
 label = "The witness saw no face"
 value = "Your only witness saw a silhouette, not a face."
 patterns = [
-    '\bsilhouette\b',
-    '(?<!you )\b(?:didn.t|did not|couldn.t|could not|never)\s+(?:see|make out|get)\s+(?:a\s+|his\s+|the\s+|your\s+)?(?:face|good look)\b',
-    '\bwitness\b[^.?!]{0,40}\b(?:isn.t sure|wasn.t sure|not sure|can.t identify|couldn.t identify|unsure)\b',
+    '(?:^|(?<=[.!?;,]))(?:(?!\b(?:\w+n\x27t|not|never|none|if)\b)[^.!?;,])*?\bsilhouette\b',
+    '(?:^|(?<=[.!?;,]))(?:(?!\b(?:\w+n\x27t|not|never|none|if)\b)[^.!?;,])*?(?<!you )\b(?:didn.t|did not|couldn.t|could not|never)\s+(?:see|make out|get)\s+(?:a\s+|his\s+|the\s+|your\s+)?(?:face|good look)\b',
+    '(?:^|(?<=[.!?;,]))(?:(?!\b(?:\w+n\x27t|not|never|none|if)\b)[^.!?;,])*?\bwitness\b[^.?!]{0,40}\b(?:isn.t sure|wasn.t sure|not sure|can.t identify|couldn.t identify|unsure)\b',
 ]
 
 [[secrets]]
@@ -103,8 +130,8 @@ id = "no_warrant"
 label = "No warrant"
 value = "You don't have a warrant to search his car or phone."
 patterns = [
-    '\bno\s+warrant\b',
-    '\b(?:don.t|do not|didn.t|did not)\s+have\s+a\s+warrant\b',
-    '\bwithout\s+a\s+warrant\b',
-    '\bwarrant\b[^.?!]{0,30}\b(?:denied|rejected|refused|turned down)\b',
+    '(?:^|(?<=[.!?;,]))(?:(?!\b(?:\w+n\x27t|not|never|none|if)\b)[^.!?;,])*?\bno\s+warrant\b(?![^.!?]*\?)',
+    '(?:^|(?<=[.!?;,]))(?:(?!\b(?:\w+n\x27t|not|never|none|if)\b)[^.!?;,])*?\b(?:don.t|do not|didn.t|did not)\s+have\s+a\s+warrant\b(?![^.!?]*\?)',
+    '(?:^|(?<=[.!?;,]))(?:(?!\b(?:\w+n\x27t|not|never|none|if)\b)[^.!?;,])*?\bwithout\s+a\s+warrant\b(?![^.!?]*\?)',
+    '(?:^|(?<=[.!?;,]))(?:(?!\b(?:\w+n\x27t|not|never|none|if)\b)[^.!?;,])*?\bwarrant\b[^.?!]{0,30}\b(?:denied|rejected|refused|turned down)\b(?![^.!?]*\?)',
 ]

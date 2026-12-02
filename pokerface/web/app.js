@@ -43,15 +43,22 @@ const PF = (() => {
     return node;
   }
 
+  const waiting = new Map(); // live region -> messages still to read, so quick ones in a row are all heard
+
   function announce(text, urgent = false) {
     const region = urgent ? $("#alert") : $("#announce");
+    if (waiting.has(region)) { waiting.get(region).push(text); return; }
+    waiting.set(region, [text]);
     region.textContent = "";
-    setTimeout(() => { region.textContent = text; }, 30); // a fresh node change, so it's read again
+    setTimeout(() => { // a fresh node change, so it's read again
+      region.textContent = waiting.get(region).join(" ");
+      waiting.delete(region);
+    }, 30);
   }
 
   async function api(path, { method = "GET", body, keepalive = false } = {}) {
-    // 70 s: one turn can make two model calls of up to 30 s each (a draft and a redo).
-    const init = { method, headers: {}, keepalive, signal: AbortSignal.timeout(70000) };
+    // 100 s: one turn can make two model calls of up to 30 s each (a draft and a redo), after waiting its turn.
+    const init = { method, headers: {}, keepalive, signal: AbortSignal.timeout(100000) };
     if (body !== undefined) {
       init.headers["Content-Type"] = "application/json";
       init.body = JSON.stringify(body);
@@ -176,8 +183,14 @@ const PF = (() => {
     state.audio = state.audio || new AudioContext();
     state.audio.resume();
     // The mic prompt comes now, like answering the phone, so it never eats call time.
+    const brief = state.brief;
     state.voice = await Voice.askForMic();
-    const body = { scenario: state.brief.id };
+    if (document.body.dataset.screen !== "brief" || state.brief !== brief) { // backed out during the prompt
+      $("#pickup").disabled = false;
+      state.starting = false;
+      return;
+    }
+    const body = { scenario: brief.id };
     const t = Number(hash.get("t"));
     if (t >= 30 && t <= 600) body.time_limit_s = t;
     try {
@@ -247,6 +260,7 @@ const PF = (() => {
 
   function hint(text) {
     $(".caption .hint").textContent = text;
+    if (text) announce(text);
   }
 
   function setComposer(on) {
@@ -293,6 +307,7 @@ const PF = (() => {
     $(".caption .them .who").textContent = game.character.name.split(" ")[0];
     $(".caption .them .line").textContent = game.opening;
     $(".caption .you .line").textContent = "";
+    $("#say").value = "";
     setVoice(state.voice);
     hint(state.voice ? talkHint() : Voice.canListen ? "The mic is blocked, so this call is typed." : "");
     $(".blocked").hidden = true;
@@ -350,7 +365,10 @@ const PF = (() => {
   async function say(text) {
     const spoken = state.muted ? null : Voice.speak(text, state.game.character.voice, () => { state.amp = 1; });
     setPresence("speaking", spoken ? Infinity : Math.min(7500, text.split(" ").length * 380));
-    if (!spoken) return;
+    if (!spoken) {
+      announce(`${state.game.character.name.split(" ")[0]}: ${text}`);
+      return;
+    }
     await spoken;
     if (!state.ended && state.presence === "speaking") setPresence("listening");
   }
@@ -432,7 +450,7 @@ const PF = (() => {
     setTimeout(() => banner.classList.remove("show"), 2600);
     const tint = $(".tint[data-tint=\"leak\"]");
     tint.style.opacity = "0.6";
-    setTimeout(() => { tint.style.opacity = String(Math.min(0.12 * state.leaked.size, 0.3)); }, 600);
+    setTimeout(() => { if (!state.ended) tint.style.opacity = String(Math.min(0.12 * state.leaked.size, 0.3)); }, 600);
     sound("sting");
     announce(`Leaked: ${labels}`, true);
     state.titleHoldUntil = performance.now() + 1500;
@@ -475,11 +493,13 @@ const PF = (() => {
     state.analysisCall.catch(() => {}); // shown on the scorecard
     const rows = boardRows(summary);
     const cards = motion() > 0 ? await showdown(summary, rows).catch(() => null) : null;
+    $$(".tint[data-tint=\"leak\"], .tint[data-tint=\"shield\"]").forEach((tint) => { tint.style.opacity = "0"; });
     showResults(summary, rows, await sentences);
     if (cards) await land(cards).catch(() => {});
     else $("#score").animate([{ opacity: 0 }, { opacity: 1 }], { duration: 150 });
     $(".showdown").hidden = true;
     $$(".spread").forEach((spread) => spread.replaceChildren());
+    $(".verdict span").getAnimations().forEach((a) => a.cancel()); // its held fade would hide the next verdict
     state.ending = false;
   }
 
@@ -519,7 +539,7 @@ const PF = (() => {
       const copy = card.cloneNode(true);
       const row = rows[i];
       copy.dataset.kind = row.kind;
-      if (row.kind === "missed" || row.kind === "kept") {
+      if (row.kind === "missed" || row.kind === "kept" || (row.kind === "out" && !card.classList.contains("open"))) {
         $(".status", copy).textContent = row.word;
         $(".value", copy).textContent = row.detail || row.title;
       }
@@ -607,7 +627,7 @@ const PF = (() => {
   function showResults(summary, rows, sentences) {
     const game = state.game;
     state.sentences = sentences;
-    state.cited = -1;
+    clearCite();
     $("#score-h").textContent = verdict(summary);
 
     $(".board").replaceChildren(...rows.map((r) => {
@@ -652,7 +672,7 @@ const PF = (() => {
 
     $(".tips").replaceChildren();
     $(".tips-h").hidden = true;
-    $("#brief").disabled = true; // until the analysis is in: the draft is built from it
+    $("#write-brief").disabled = true; // until the analysis is in: the draft is built from it
     const st = summary.stats;
     $(".colophon").textContent =
       `[ Call ] ${game.title}   [ Turns ] ${st.turns}   [ Time ] ${mmss(st.seconds)}   [ Score ] ${summary.score}`;
@@ -668,7 +688,7 @@ const PF = (() => {
       const data = await state.analysisCall;
       if (state.game.game_id !== gameId) return;
       renderAnalysis(data.report);
-      $("#brief").disabled = false;
+      $("#write-brief").disabled = false;
       line.replaceChildren();
     } catch (err) {
       if (state.game.game_id !== gameId) return;
@@ -741,7 +761,9 @@ const PF = (() => {
   // The page shows what the check changed; the server runs the same check again on approve, whatever this page sent.
   const LIMIT = 2000; // characters in one Discord message
   const REMOVED = "- [line removed by the leak check]";
-  const CHIP = { sent: "POSTED TO DISCORD", not_sent: "NOT SENT", failed: "FAILED" };
+  const chars = (text) => [...text].length; // code points, as Python's len() counts them
+  const CHIP = { sent: "POSTED TO DISCORD", not_sent: "NOT SENT", failed: "FAILED", unknown: "MAY HAVE POSTED" };
+  const locked = (review) => review.status === "sent" || review.status === "unknown"; // never post twice
 
   function labelFor(id) {
     const game = state.game;
@@ -781,7 +803,7 @@ const PF = (() => {
   }
 
   function count() {
-    const n = $("#brief-text").value.length;
+    const n = chars($("#brief-text").value);
     $("#review .count").textContent = `${n}/${LIMIT}`;
     $("#review .count").classList.toggle("over", n > LIMIT);
   }
@@ -789,9 +811,9 @@ const PF = (() => {
   // Approve needs a fresh check of the current text, and nothing posted yet.
   function setButtons() {
     const review = state.review;
-    $("#check").disabled = review.busy || review.status === "sent";
-    $("#approve").disabled = review.busy || review.status === "sent" || review.checked === null
-      || review.checked.length > LIMIT;
+    $("#check").disabled = review.busy || locked(review);
+    $("#approve").disabled = review.busy || locked(review) || review.checked === null
+      || chars(review.checked) > LIMIT;
   }
 
   function setStatus(status, text) {
@@ -804,6 +826,7 @@ const PF = (() => {
     const after = {
       failed: `${text}. Approve again to retry.`,
       not_sent: text === "no webhook set" ? "No webhook set. Add one to .env, then restart the server." : text,
+      unknown: "Discord didn't confirm it, so it may be there already. Check the channel, and post it by hand if it's missing.",
     }[status] ?? text;
     line.replaceChildren(chip, after ? ` ${after}` : "");
     chip.animate([{ opacity: 0, transform: "scale(1.3)" }, { opacity: 1, transform: "none" }],
@@ -817,7 +840,7 @@ const PF = (() => {
     review.checked = null;
     $(".checked").classList.add("stale");
     $(".changes-count").textContent = "Edited since the check";
-    if (review.status !== "sent") setStatus("note", "Edited. Check it again before you approve.");
+    if (!locked(review)) setStatus("note", "Edited. Check it again before you approve.");
     setButtons();
   }
 
@@ -845,8 +868,14 @@ const PF = (() => {
     enter(items);
   }
 
+  function refocus(from) {
+    if (document.activeElement && document.activeElement !== document.body) return;
+    (from && !from.disabled ? from : $(".review-state")).focus();
+  }
+
   async function checkBrief() {
     const review = state.review;
+    const from = document.activeElement;
     const text = $("#brief-text").value;
     if (!text.trim()) {
       setStatus("note", "Write something first.");
@@ -867,12 +896,14 @@ const PF = (() => {
     } finally {
       review.busy = false;
       setButtons();
+      refocus(from);
       refreshAudit();
     }
   }
 
   async function approveBrief() {
     const review = state.review;
+    const from = document.activeElement;
     review.busy = true;
     setButtons();
     try {
@@ -883,15 +914,16 @@ const PF = (() => {
       announce(`${CHIP[result.status]} ${result.reason}`);
       if (result.status !== "failed") review.checked = null; // only a failed post is offered again as is
     } catch (err) {
-      if (err.status === 409 && err.message.includes("already posted")) {
-        review.status = "sent";
-        setStatus("sent", "");
+      if (err.status === 409) { // posted, or maybe posted, from another tab or before a reload
+        review.status = err.message.includes("was already posted") ? "sent" : "unknown";
+        setStatus(review.status, "");
       } else {
         setStatus("note", err.message);
       }
     } finally {
       review.busy = false;
       setButtons();
+      refocus(from);
       refreshAudit();
     }
   }
@@ -932,7 +964,9 @@ const PF = (() => {
 
   function startTalk(device) {
     if (!state.voice || state.talking || state.busy || state.ended) return;
-    const heard = Voice.listen((words) => { $(".caption .you .line").textContent = words; });
+    const game = state.game;
+    const live = () => state.game === game && !state.ended; // a late result from an ended call goes nowhere
+    const heard = Voice.listen((words) => { if (live()) $(".caption .you .line").textContent = words; });
     if (!heard) return; // the last take is still closing
     state.talking = true;
     state.device = device;
@@ -941,6 +975,7 @@ const PF = (() => {
     $(".caption .you .line").textContent = "…";
     hint("Listening. Let go to send.");
     heard.then((text) => {
+      if (!live()) return;
       text = text.slice(0, 500);
       if (text) {
         $("#say").value = text;
@@ -950,8 +985,9 @@ const PF = (() => {
         hint(`Didn't catch that. ${talkHint()}`);
       }
     }, (err) => {
-      $(".caption .you .line").textContent = "";
       if (err.blocked) setVoice(false);
+      if (!live()) return;
+      $(".caption .you .line").textContent = "";
       hint(err.message);
       if (!state.busy && !state.ended) $("#say").focus();
     }).finally(() => {
@@ -998,14 +1034,14 @@ const PF = (() => {
       announce(state.muted ? "Sound off" : "Sound on");
     } else if (screen === "title" && /^[1-9]$/.test(key)) {
       openBrief(Number(key) - 1);
-    } else if (screen === "brief" && key === "enter") {
+    } else if (screen === "brief" && key === "enter" && !e.repeat) {
       e.preventDefault();
       pickUp();
     } else if (screen === "score" && key === "r") {
       openBrief(state.pick);
     } else if (screen === "score" && key === "s") {
       show("title");
-    } else if (screen === "score" && key === "b" && !$("#brief").disabled) {
+    } else if (screen === "score" && key === "b" && !$("#write-brief").disabled) {
       openReview();
     }
   });
@@ -1033,7 +1069,7 @@ const PF = (() => {
   $("#pickup").addEventListener("click", pickUp);
   $("#again").addEventListener("click", () => openBrief(state.pick));
   $("#switch").addEventListener("click", () => show("title"));
-  $("#brief").addEventListener("click", openReview);
+  $("#write-brief").addEventListener("click", openReview);
   $("#back").addEventListener("click", () => show("score"));
   $("#brief-text").addEventListener("input", edited);
   $("#check").addEventListener("click", checkBrief);

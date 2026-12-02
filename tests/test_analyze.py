@@ -1,7 +1,17 @@
 import pytest
 from conftest import ScriptedLLM
 
-from pokerface.analyze import Analysis, analyze, briefing, build_prompt, call_numbers, quoted, verify
+from pokerface.analyze import (
+    DISCORD_LIMIT,
+    Analysis,
+    analyze,
+    briefing,
+    build_prompt,
+    call_numbers,
+    quoted,
+    short,
+    verify,
+)
 from pokerface.golden import ROOT, load_cases, transcript
 from pokerface.scenario import load_scenario
 
@@ -198,3 +208,37 @@ def test_call_numbers_measure_the_right_speaker():
 
     n = call_numbers([s(0, "Them", "Why?", 0, 9), s(1, "Me", "Because.", 9, 11), s(2, "Them", "Ok?", 11, 12)], "Me")
     assert n["longest_monologue_s"] == 2 and n["questions_received"] == 2 and n["minutes"] == 0.2
+
+
+def test_the_briefing_lists_what_the_game_caught_that_the_model_missed(scenario, call):
+    empty = {"facts": [], "signals": [], "leaks": [], "tips": []}
+    text = briefing(analyze(ScriptedLLM(empty), call, "Advisor", scenario), {"deadline": 9, "floor_price": 4})
+    assert "- **Northgate's deadline:** The fund's investment period ends June 30" in text
+    assert "(sentence 9), caught by the game." in text
+    assert "- **Floor price:** slipped (sentence 4), caught by the game." in text
+    assert "Nothing" not in text  # never "every secret was kept" when the game counted a slip
+
+
+def test_a_claim_the_model_verified_is_not_listed_twice(scenario, call):
+    text = briefing(analyze(ScriptedLLM(GOOD), call, "Advisor", scenario), {"decision_maker": 6, "floor_price": 12})
+    assert text.count("**Who signs off:**") == 1 and text.count("**Floor price:**") == 1
+
+
+def test_a_long_game_is_drafted_to_fit_one_discord_post(scenario, call):
+    wordy = {
+        **GOOD,
+        "signals": [{**GOOD["signals"][0], "value": "They sound relaxed about timing for now " * 4}],
+        "tips": [{"tip": "Ask one open question, then let them talk. " * 6, "sentence": 12}],
+    }
+    report = analyze(ScriptedLLM(wordy), call, "Advisor", scenario)
+    report.verified.signals *= 6  # more than a real call has: about 2130 characters at the first cut
+    report.verified.tips *= 4
+    text = briefing(report)
+    tip = next(line for line in text.splitlines() if line.startswith("1. "))
+    assert len(text) <= DISCORD_LIMIT and len(tip.split(" (sentence")[0]) <= 3 + 110  # the second, tighter cut
+    assert "would take something in the mid-twenties" in text  # a leak's quote stays whole for the leak check
+
+
+def test_model_text_is_cut_short_at_a_word():
+    assert short("word " * 40, 20) == "word word word…"
+    assert short("fits as is", 20) == "fits as is"

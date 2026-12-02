@@ -37,6 +37,14 @@ _NEXT = {
     "digit": {"digit", "scale"},
 }
 _JOIN = re.compile(r"\s+|\s*-\s*")
+_ONES = "|".join(w for w, n in UNITS.items() if 1 <= n <= 9)
+# "twentysix" and "twenty-6" are 26 too. ponytail: tens with ones only, enough for the figures our scenarios use.
+_TENS_ONES = re.compile(rf"\b({'|'.join(TENS)})(?:({_ONES})|-?([1-9]))\b")
+
+
+def _tens_ones(m: re.Match) -> str:
+    tens, word, digit = m.groups()
+    return f"{tens} {word}" if word else str(TENS[tens] + int(digit))
 
 
 def _kind(word: str, prev: str | None) -> str | None:
@@ -121,27 +129,38 @@ class Mention:
 
 
 _MONEY = re.compile(
-    r"(?:(?P<dollar>\$)\s?|(?<![\w.$:/']))"  # not "q3", "v2.5", "10:30", "6/30" or "FY'26"
+    # Not "q3", "v2.5", "10:30", the year in "29-12-2026" or "FY'26"; "floor:26M" is a price. A figure after a slash
+    # ("6/30" or "32/26M") is sorted out in money_mentions.
+    r"(?:(?P<dollar>\$)\s?|(?<![\w.$'])(?<!\d:)(?<!\d-\d-)(?<!\d-\d\d-))"
     r"(?P<num>\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)"
-    r"(?:\s?(?P<scale>million|mil|mln|mn|mm|m|billion|bn|thousand|k)\b)?"
-    r"(?!\w)"
+    # A bare "b" means billions only after a dollar sign: "$26B", but not "phase 2b" or "26 b/c" (because).
+    r"(?:\s?(?P<scale>million|mil|mln|mn|mm|m|billion|bn|thousand|k)\b|(?(dollar)(?P<b>b)\b(?!/)))?"
+    r"(?!\d|(?!ish|mio|b/)[a-z])"  # "26ish", "26mio" or "26b/c" is still 26; "26ft", "26mph" or "24months" isn't
 )
-_SCALE = {"thousand": 1e-3, "k": 1e-3, "billion": 1e3, "bn": 1e3}  # everything else in the pattern means millions
-# Figures that are clearly not prices: "24 months", "18%", "26 new customers", "26 June", "June 30", "FY-26".
+_SCALE = {"thousand": 1e-3, "k": 1e-3, "billion": 1e3, "bn": 1e3, "b": 1e3}  # anything else here means millions
+_MONTHS = (
+    r"jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|"
+    r"nov(?:ember)?|dec(?:ember)?"
+)
+# Figures that are clearly not prices: "24 months", "18%", "26 new customers", "26 June", "29/12", "29-12-2026".
+# A slash makes a date only before a day or month with no size: "29/12" and "24/7" are, "26/32M" or "26/30M" isn't.
 _NOT_MONEY_AFTER = re.compile(
-    r"\s*-?\s*(?:%|:\d|per\s?cent\b|of\s+them\b|(?:of\s+(?:our|the|their|its|those|these)\s+)?"
+    r"(?:ish)?(?:/(?:0?[1-9]|[12]\d|3[01])\b(?!\s?(?:million|mil|mln|mn|mm|m|billion|bn|thousand|k)\b)|-\d{1,2}-\d|-(?:19|20)\d\d\b|\s*-?\s*(?:%|:\d|per\s?cent\b|of\s+them\b|(?:of\s+(?:our|the|their|its|those|these)\s+)?"
     r"(?:(?:new|more|enterprise|paying|active)\s+)?"
-    r"(?:months?|years?|yrs?|weeks?|days?|hours?|hrs?|minutes?|mins?|seconds?|quarters?|people|person|employees|"
+    r"(?:months?|years?|yrs?|weeks?|days?|hours?|hrs?|h|minutes?|mins?|seconds?|quarters?|people|person|employees|"
     r"staff|engineers|drivers|customers|clients|users|logos?|accounts|trucks|fleets|vehicles|routes|companies|deals|"
     r"offices|states|countries|cities|integrations|hires|documents|slides?|times|x|am|pm|st|nd|rd|th|"
-    r"jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|"
-    r"nov(?:ember)?|dec(?:ember)?)\b)"  # no "may": "26 may work for them" is still a price
+    r"ft|feet|foot|mph|kph|km|miles?|kg|lbs?|tons?|gb|tb|mb|"
+    rf"{_MONTHS.replace('|may|', '|')})\b))"  # no "may": "26 may work for them" is still a price
 )
+# "FY26", "CY26", "KW26", "1H26" (first half), "3Q26" (third quarter) are periods; "round 26" is, "a round 26" isn't.
+# "Tue 29" or "Tuesday the 29" is a date; "sentence 29" points at the transcript.
 _NOT_MONEY_BEFORE = re.compile(
-    r"(?:\b(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|"
-    r"oct(?:ober)?|nov(?:ember)?|dec(?:ember)?|fy|q[1-4]|h[12]|page|slide|section|item|step|round|phase|version|"
-    r"day|week|year)[.'-]?|#)\s*$"
+    rf"(?:\b(?:{_MONTHS})[.'-]?|\b(?:fye?|cy|cw|kw|wk|q[1-4]|h[12]|[12]\s?h|[1-4]\s?q|page|slide|section|item|step|"
+    r"sentences?|(?<!\ba )round|phase|version|day|week|year)['-]?|#"
+    r"|\b(?:mon|tues?|wed(?:nes)?|thu(?:rs?)?|fri|sat(?:ur)?|sun)(?:day)?(?:,?\s+the)?,?)\s*$"
 )
+_BEFORE_WINDOW = 40  # enough for any word above; a figure further from it is read as money, the safe way
 
 
 def money_mentions(norm: str) -> list[Mention]:
@@ -149,8 +168,17 @@ def money_mentions(norm: str) -> list[Mention]:
     found = []
     for m in _MONEY.finditer(norm):
         num = float(m["num"].replace(",", ""))
-        dollar, scale = bool(m["dollar"]), m["scale"]
-        if not dollar and (_NOT_MONEY_AFTER.match(norm, m.end()) or _NOT_MONEY_BEFORE.search(norm, 0, m.start())):
+        dollar, scale = bool(m["dollar"]), m["scale"] or m["b"]
+        sized = scale or num >= 100_000  # "26M" or "26000000" ("twenty-six million" in words)
+        # Size outweighs the word before it ("a round 26M", "this year 26M is our floor" are prices), not the unit
+        # after it ("26 million users" is a count), unless a dash or slash cuts it off ("26M - months", "26M/32M").
+        after = _NOT_MONEY_AFTER.match(norm, m.end())
+        if after and sized and re.match(r"\s*[-/]", after.group()):
+            after = None
+        start = m.start()
+        date_end = start >= 2 and norm[start - 1] == "/" and norm[start - 2].isdigit()  # the 30 in "6/30"
+        before = _NOT_MONEY_BEFORE.search(norm, max(0, start - _BEFORE_WINDOW), start)
+        if not dollar and (after or (not sized and (date_end or before))):
             continue
         if scale:
             found.append(Mention(num * _SCALE.get(scale, 1), True))
@@ -181,7 +209,7 @@ class Spoken:
     @classmethod
     def of(cls, text: str) -> "Spoken":
         raw = text.lower().translate(_PLAIN)
-        norm = words_to_digits(raw)
+        norm = words_to_digits(_TENS_ONES.sub(_tens_ones, raw))
         return cls(raw, norm, tuple(money_mentions(norm)))
 
 

@@ -27,7 +27,7 @@ CREATE TABLE IF NOT EXISTS reviews (
     report TEXT NOT NULL,  -- the verified analysis as JSON
     draft TEXT NOT NULL,  -- the briefing code wrote from it
     final TEXT,  -- the text the player approved, after the leak check
-    status TEXT NOT NULL DEFAULT 'draft',  -- draft, sent, not_sent or failed
+    status TEXT NOT NULL DEFAULT 'draft',  -- draft, sent, not_sent, failed or unknown (may have posted)
     delivery TEXT,  -- why it wasn't sent, when it wasn't
     updated_at REAL NOT NULL
 );
@@ -41,6 +41,10 @@ CREATE TABLE IF NOT EXISTS audit (
 CREATE TRIGGER IF NOT EXISTS audit_no_update BEFORE UPDATE ON audit
 BEGIN SELECT RAISE(ABORT, 'audit log is append-only'); END;
 CREATE TRIGGER IF NOT EXISTS audit_no_delete BEFORE DELETE ON audit
+BEGIN SELECT RAISE(ABORT, 'audit log is append-only'); END;
+-- INSERT OR REPLACE deletes the old row without firing the delete trigger: refuse a reused id outright.
+CREATE TRIGGER IF NOT EXISTS audit_no_replace BEFORE INSERT ON audit
+WHEN EXISTS (SELECT 1 FROM audit WHERE id = NEW.id)
 BEGIN SELECT RAISE(ABORT, 'audit log is append-only'); END;
 """
 REVIEW_FIELDS = {"final", "status", "delivery"}  # what update_review may change

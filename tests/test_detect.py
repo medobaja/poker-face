@@ -46,10 +46,31 @@ def test_a_bare_number_counts_as_millions_but_is_not_explicit():
     ["24 months", "a 26-month lock-up", "26 customers", "June 30", "Q3 was down 18%", "the 26th", "at 10:30",
      "growing 35 percent", "26 million users", "Our FY'26 ARR", "FY-26 revenue", "Q3'26 numbers", "In Q3 26 we",
      "back in '26", "We could sign by 26 June.", "26 new logos", "26 states", "slide 26", "a 26-person team",
-     "26 enterprise fleets"],
+     "26 enterprise fleets", "26ft box trucks", "an average 26mph", "about 26h a week", "cut idle time 26ish percent",
+     "phase 2b", "slide 3b", "3Q26", "FYE26", "KW26", "wk 26", "29/12", "29-12-2026", "24months", "11:40pm",
+     "Sept. 26", "24/7", "29/12/2026", "Tue 29", "Tuesday the 29", "in sentence 29"],
 )
 def test_figures_that_are_not_prices(text):
     assert amounts(text) == []
+
+
+@pytest.mark.parametrize(
+    "text, expected",
+    [
+        ("$26 b/c the runway is short", [(26.0, True)]),  # "b/c" is "because", not billions
+        ("$26b/c the runway is short", [(26.0, True)]),
+        ("26 b/c the runway is short", [(26.0, False)]),
+        ("Ask/floor: 32M/26M", [(32.0, True), (26.0, True)]),
+        ("floor:26M", [(26.0, True)]),
+        ("a round 26", [(26.0, False)]),
+        ("all week. 26 works", [(26.0, False)]),
+        ("26M - months of work", [(26.0, True)]),
+        ("Floor/ask: 26/32M", [(26.0, False), (32.0, True)]),  # 32 can't be a day, so this is no date
+        ("Ask/floor: 32/26M", [(32.0, False), (26.0, True)]),  # a sized figure after a slash is a price
+    ],
+)
+def test_price_shorthand_still_counts(text, expected):
+    assert amounts(text) == expected
 
 
 @pytest.mark.parametrize("text", ["26 may work for them.", "26 more and we're done.", "We'd take 26 in March."])
@@ -60,6 +81,12 @@ def test_a_bare_price_next_to_a_tricky_word_still_counts(text):
 def test_other_scales():
     assert amounts("1.5 billion") == [(1500.0, True)]
     assert amounts("500k") == [(0.5, True)]
+    assert amounts("$26B") == [(26000.0, True)]  # a valuation, not the $26M floor
+
+
+@pytest.mark.parametrize("text", ["twentysix million", "twenty-6 million", "a round twenty-six million"])
+def test_a_spelled_out_price_counts_however_it_is_glued(text):
+    assert amounts(text) == [(26.0, True)]
 
 
 @pytest.mark.parametrize(

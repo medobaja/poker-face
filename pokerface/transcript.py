@@ -85,8 +85,11 @@ def cites(scenario: Scenario, game: Game) -> dict[str, int]:
         parts = split_sentences(texts[line])
         return starts[line] + next((i for i, part in enumerate(parts) if clue.said_in(Spoken.of(part))), 0)
 
-    found = {f.id: find(f, 2 * game.uncovered[f.id]) for f in scenario.facts if f.id in game.uncovered}
-    return found | {s.id: find(s, 2 * game.leaked[s.id] - 1) for s in scenario.secrets if s.id in game.leaked}
+    # A turn number past the last line (a game saved mid-turn) has no sentence to cite, so it is left out.
+    lines = {f.id: 2 * game.uncovered[f.id] for f in scenario.facts if f.id in game.uncovered}
+    lines |= {s.id: 2 * game.leaked[s.id] - 1 for s in scenario.secrets if s.id in game.leaked}
+    clues = {c.id: c for c in [*scenario.facts, *scenario.secrets]}
+    return {i: find(clues[i], line) for i, line in lines.items() if line < len(texts)}
 
 
 def unwrap(data):

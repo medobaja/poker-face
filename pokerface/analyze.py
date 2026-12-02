@@ -16,6 +16,8 @@ from .detect import plain
 from .scenario import SALES_SIGNALS, Scenario
 from .transcript import read_fireflies, unwrap
 
+DISCORD_LIMIT = 2000  # characters in one Discord message: the briefing is drafted to fit
+
 
 def _require_all(schema: dict) -> None:
     schema["required"] = list(schema["properties"])
@@ -266,32 +268,56 @@ def analyze(llm, data: dict, me: str, scenario: Scenario | None = None) -> Repor
     )
 
 
-def briefing(report: Report) -> str:
+def short(text: str, limit: int = 90) -> str:
+    """One line of at most `limit` characters, cut at a word with an ellipsis, so a briefing fits one Discord post."""
+    return text if len(text) <= limit else text[: limit - 1].rsplit(" ", 1)[0].rstrip(",;:") + "…"
+
+
+def briefing(report: Report, counted: dict[str, int] | None = None) -> str:
     """A Markdown briefing assembled by code from verified claims and counted numbers.
 
-    Every line rests on a checked quote or a counted number. The short summaries and the coaching tips are the
-    model's words, so they are kept to one line each and can't add headings or hide sections.
+    Every line rests on a checked quote or a counted number. `counted` is what the game itself caught (fact or
+    secret id -> transcript sentence, from transcript.cites), so a fact or a slip the model didn't verify is still
+    listed. The summaries, quotes and tips are cut shorter until a full game fits in one Discord post; the quotes
+    of leaks are kept whole, since the leak check looks for them word for word.
     """
+    for size in (90, 60, 40):
+        text = _draft(report, counted or {}, size)
+        if len(text) <= DISCORD_LIMIT:
+            break
+    return text  # still too long at the smallest size: the reviewer trims it, and approve says so
+
+
+def _draft(report: Report, counted: dict[str, int], size: int) -> str:
     v, sc, n = report.verified, report.scenario, report.numbers
     topics = {f.id: f.topic for f in sc.facts} if sc else {}
     labels = {s.id: s.label for s in sc.secrets} if sc else {}
     me, other = flat(report.me), flat(report.other)
 
-    def line(label: str, c: Claim) -> str:
-        return f'- **{label}:** {flat(c.value)} (sentence {c.sentence}: "{flat(c.quote)}")'
+    def line(label: str, c: Claim, whole_quote: bool = False) -> str:
+        quote = flat(c.quote) if whole_quote else short(flat(c.quote), size)
+        return f'- **{label}:** {short(flat(c.value), size)} (sentence {c.sentence}: "{quote}")'
 
     out = [f"# Briefing: {flat(report.title)}", "", f"{flat(report.date)}, {n['minutes']} min. {me} with {other}.", ""]
     if sc:
+        verified = {c.key for c in v.facts}
         out.append("## What we learned")
-        out += [line(topics[c.key], c) for c in v.facts] or ["- Nothing they were hiding came out."]
+        out += [line(topics[c.key], c) for c in v.facts] + [
+            f"- **{f.topic}:** {f.value} (sentence {counted[f.id]}), caught by the game."
+            for f in sc.facts if f.id in counted and f.id not in verified
+        ] or ["- Nothing they were hiding came out."]
         out.append("")
     if v.signals:
         out.append("## Signals")
         out += [line(c.key.replace("_", " ").capitalize(), c) for c in v.signals]
         out.append("")
     if sc:
+        verified = {c.key for c in v.leaks}
         out.append("## What slipped")
-        out += [line(labels[c.key], c) for c in v.leaks] or ["- Nothing. Every secret was kept."]
+        out += [line(labels[c.key], c, whole_quote=True) for c in v.leaks] + [
+            f"- **{s.label}:** slipped (sentence {counted[s.id]}), caught by the game."
+            for s in sc.secrets if s.id in counted and s.id not in verified
+        ] or ["- Nothing. Every secret was kept."]
         out.append("")
     out += [
         "## Call numbers",
@@ -302,6 +328,6 @@ def briefing(report: Report) -> str:
     ]
     if v.tips:
         out.append("## Coaching (suggested by the model)")
-        out += [f"{i}. {flat(t.tip)} (sentence {t.sentence})" for i, t in enumerate(v.tips, 1)]
+        out += [f"{i}. {short(flat(t.tip), size + 50)} (sentence {t.sentence})" for i, t in enumerate(v.tips, 1)]
         out.append("")
     return "\n".join(out)

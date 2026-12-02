@@ -56,9 +56,23 @@ def test_the_html_fits_the_content_security_policy():
         assert all("src=" in tag for tag in re.findall(r"<script\b[^>]*>", body)), name
 
 
+def test_every_id_is_unique_and_every_id_the_script_looks_up_exists():
+    for name, body in text(".html"):
+        ids = re.findall(r'\sid="([^"]+)"', body)
+        assert len(ids) == len(set(ids)), f"{name}: {sorted({i for i in ids if ids.count(i) > 1})} used twice"
+    ids = {i for _, body in text(".html") for i in re.findall(r'\sid="([^"]+)"', body)}
+    for name, body in text(".js"):
+        for wanted in re.findall(r'\$\("#([\w-]+)', body):
+            assert wanted in ids, f"{name} looks up #{wanted}, which isn't on the page"
+
+
 def test_motion_respects_reduced_motion_and_moves_only_transform_and_opacity():
     for name, body in text(".css"):
         assert "prefers-reduced-motion" in body, name
+        if "--motion" in body:  # every duration scales by --motion, so reduced motion must set it to 0
+            assert re.search(r"prefers-reduced-motion:\s*reduce\)\s*\{[^}]*--motion:\s*0\s*;", body), name
+            loose = re.findall(r"(?<!calc\(var\(--motion\) \* )\b\d+(?:\.\d+)?m?s\b", body)
+            assert loose == [], f"{name}: {loose} don't scale with --motion"
         for value in re.findall(r"transition(?:-property)?\s*:\s*([^;}]+)", body):
             for part in without_parens(value).split(","):
                 prop = (part.split() or [""])[0]
@@ -70,6 +84,19 @@ def test_motion_respects_reduced_motion_and_moves_only_transform_and_opacity():
         for call in re.findall(r"\.animate\(([^;]*)", body):
             for key in re.findall(r"([A-Za-z]+)\s*:", call):
                 assert key in ANIMATABLE | ANIMATE_OPTIONS, f"{name}: .animate() moves {key!r}"
+
+
+@pytest.mark.parametrize(
+    "line, promise",
+    [
+        ("if (state.review?.gameId !== gameId)", "a review from the last game never shows for this one"),
+        ('$("#brief-text").addEventListener("input", edited);', "an edit after the check needs a new check"),
+        ("const body = { text: review.checked };", "approve posts only the text that passed the check"),
+    ],
+)
+def test_the_review_page_keeps_its_promises(line, promise):
+    # ponytail: string guards, since there's no JS test runner; a browser test can replace them if one is added.
+    assert line in dict(text(".js"))["app.js"], promise
 
 
 @pytest.mark.parametrize("scenario_id", scenario_ids())

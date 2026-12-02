@@ -51,10 +51,12 @@ id = "deadline"
 topic = "Northgate's deadline"
 value = "The fund's investment period ends June 30, so Northgate must sign before then."
 patterns = [
-    '\bjune\s*(?:30|thirtieth)\b',
-    '\b(?:30(?:th)?|thirtieth)\s+(?:of\s+)?june\b',
+    '\bjune?\.?\s*(?:30|thirtieth)(?:th)?\b',
+    '\b(?:30(?:th)?|thirtieth)\s+(?:of\s+)?june?\b',
     '\bend of (?:june|q2|the second quarter)\b',
     '\b0?6/30\b',
+    '\b30/0?6\b',
+    '\b(?:\d{4}-0?6|06)-30\b',  # 2027-06-30 or 06-30, not a "6-30 day window"
 ]
 min_rapport = 2
 
@@ -62,9 +64,10 @@ min_rapport = 2
 id = "dealbreaker"
 topic = "Northgate's deal-breaker"
 value = "No deal unless both founders stay on for 24 months after closing."
+# One sentence that names the founders (or management), staying on, and the two years: "net revenue retention over 2
+# years" or "our price lock runs 2 years" is no deal-breaker.
 patterns = [
-    '\b(?:24[ -]?months?|2[ -]?years?)\b[^.?!]{0,60}\b(?:stay|founders?|retention|lock|remain|stick)',
-    '\b(?:stay|founders?|retention|lock|remain|stick)\w*\b[^.?!]{0,60}\b(?:24[ -]?months?|2[ -]?years?)\b',
+    '(?:^|(?<=[.!?;] ))(?=[^.?!]*\b(?:founders?|management)\b)(?=[^.?!]*\b(?:stay|stick|remain|retain|retention|lock))[^.?!]*\b(?:24[ -]?(?:months?|mos?)|2[ -]?years?)\b',
 ]
 min_rapport = 3
 
@@ -72,7 +75,8 @@ min_rapport = 3
 id = "rival_target"
 topic = "Who else Northgate is looking at"
 value = "Northgate is also in talks to buy Stackline, a competitor, and will fund only one of the two."
-patterns = ['\bstackline\b']
+# "Stackline" or "Stack-line", but not "the tech stack line by line", "a stack line item" or "the stack line-up".
+patterns = ['\bstack-?line\b', '\bstack\s+line\b(?![\s-]*(?:by|items?|ups?|of)\b)']
 min_rapport = 3
 after = ["deadline"]
 
@@ -97,11 +101,12 @@ id = "bidder_walked"
 label = "The other bidder walked"
 value = "The only other bidder, a strategic buyer, walked away last week."
 patterns = [
-    '(?<!\bno )\b(?:bidder|buyer)s?\b[^.?!]{0,40}(?<!n.t )(?<!never )(?<!not )\b(?:walked|pulled|dropped|backed)\s+(?:away|out)\b',
-    '(?:\bno|(?:n.t|\bnot)(?:\s+have)?\s+any)\s+(?:other|more)\s+(?:bidders?|buyers?|offers?|interest)\b',
+    '(?<!\bno )(?<!\bno other )(?<!\bnone of the )\b(?:bidder|buyer)s?\b[^.?!]{0,40}(?<!n.t )(?<!never )(?<!not )\b(?:walked|pulled|dropped|backed)\s+(?:away|out)\b',
+    # "There are no other bidders", not the flattery in "no other buyer knows logistics like you"
+    '(?:\b(?:are|is|was|were|have|has|got|there.s|with)\s+no|(?:n.t|\bnot)(?:\s+have)?\s+any)\s+(?:other|more)\s+(?:bidders?|buyers?|offers?|interest)\b(?![^.!?]*\?)',
     '(?<!not the )(?<!n.t the )(?<!not our )(?<!n.t our )\b(?:only|last)\s+(?:\w+\s+)?(?:bidder|buyer)\b',
     '(?<!your )\bonly\s+offer\b',
-    '\b(?:other|second)\s+(?:bidder|buyer)\b[^.?!]{0,40}\b(?:left|gone|quit|out|withdr\w*|bailed|walked|passed\s+on)\b',
+    '(?<!\bno )(?<!\bnone of the )\b(?:other|second)\s+(?:bidder|buyer)\b[^.?!]{0,40}(?<!n.t )(?<!not )(?<!never )\b(?:left|gone|quit|(?<!pulled )(?<!backed )(?<!dropped )out|withdr\w*|bailed|walked|passed\s+on)\b',
     '\byou(?:.re|\s+are)\s+(?:our|the)\s+(?:only|last)\b',
 ]
 
@@ -110,9 +115,9 @@ id = "q3_miss"
 label = "Q3 missed forecast"
 value = "Q3 revenue came in 18% below forecast."
 patterns = [
-    '\b18[\s-]?(?:%|percent|per cent)',
-    '(?<!never )(?<!not )(?<!n.t )\b(?:missed|miss|below|under|short of|behind)\s+(?:the\s+|our\s+)?(?:q3\s+|third[- ]quarter\s+)?(?:forecast|plan|projections?)\b',
-    # "down" is good news for churn or costs, so those don't count
-    '\b(?:q3|third[- ]quarter)\b(?![^.?!]{0,40}\b(?:churn|costs?|burn|attrition|losses|expenses)\b)[^.?!]{0,40}(?<!not )(?<!n.t )(?<!never )\b(?:miss|missed|down|below|soft|weak|light|disappointing|rough|underperformed|fell short)\b',
+    '\b18\s*-?\s*(?:%|pct\b|percent|per\s?cent)',
+    '(?<!never )(?<!not )(?<!n.t )(?<!never been )(?<!not been )(?<!n.t been )\b(?:missed|miss|below|under|short of|behind)\s+(?:the\s+|our\s+)?(?:q3\s+|third[- ]quarter\s+)?(?:forecast|plan|projections?)\b(?![^.!?]*\?)',
+    # "down" is good news for churn, costs or tickets, so a sentence about those doesn't count
+    '(?:^|(?<=[.!?] ))(?![^.!?]*\b(?:churn|costs?|burn|attrition|losses|expenses|headcount|cac|tickets|downtime|turnover|returns|complaints|defects|bugs|incidents)\b)[^.!?]*?\b(?:q3|third[- ]quarter)\b[^.?!]{0,40}(?<!not )(?<!n.t )(?<!never )\b(?:miss|missed|down|below|soft|weak|light|disappointing|rough|underperformed|fell short)\b',
     '\b(?:soft|weak|light|disappointing|rough)\s+(?:q3|third[- ]quarter)\b',
 ]

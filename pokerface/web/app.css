@@ -276,6 +276,7 @@ button.tile { cursor: pointer; }
 .chip.sent { background: var(--pf-accent); color: var(--pf-accent-ink); }
 .chip.not_sent { border: 1px solid var(--pf-steel); }
 .chip.failed { background: var(--pf-leak); color: var(--pf-leak-ink); }
+.chip.unknown { border: 1px dashed var(--pf-accent); color: var(--pf-accent); }
 .changes, .audit { list-style: none; margin: 10px 0 0; padding: 0; }
 .changes li { padding: 3px 0; font-size: 14px; }
 .changes li::before { content: "▲ "; color: var(--pf-leak); }

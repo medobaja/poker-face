@@ -191,3 +191,9 @@ def test_scorecard(scenario, game, clock):
     assert len(summary["missed"]) == 4 and summary["leaked"][0]["id"] == "floor_price"
     assert {s["id"] for s in summary["kept"]} == {"bidder_walked", "q3_miss"}
     assert summary["stats"]["questions"] == 2 and summary["stats"]["seconds"] == 25
+
+
+def test_a_call_cut_off_mid_reply_records_no_slip(scenario, game, clock):
+    with pytest.raises(KeyboardInterrupt):  # Ctrl+C in the terminal game while the model is answering
+        play_turn(scenario, game, "Our floor is $26M.", ScriptedLLM(KeyboardInterrupt()), now=clock)
+    assert game.leaked == {} and game.turns == []

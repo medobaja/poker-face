@@ -17,10 +17,10 @@ from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from .analyze import analyze, briefing
+from .analyze import DISCORD_LIMIT, analyze, briefing
 from .engine import MAX_CHARS, Game, GameOver, Turn, end_game, new_game, play_turn
 from .llm import LLMError
-from .review import DISCORD_LIMIT, leak_check, post_discord
+from .review import leak_check, post_discord
 from .scenario import Scenario, load_scenario, scenario_ids
 from .store import Store
 from .transcript import cites, to_fireflies
@@ -49,7 +49,8 @@ class TurnIn(BaseModel):
 
 
 class ReviewIn(BaseModel):
-    text: str = Field(min_length=1, max_length=4000)
+    # Well above Discord's limit, so an over-long draft gets the readable "trim it" message, not a schema error.
+    text: str = Field(min_length=1, max_length=20000)
 
 
 def public_brief(scenario: Scenario) -> dict:
@@ -101,7 +102,7 @@ def create_app(store: Store, llm, analyst=None, webhook_url: str = "", post=post
     analyst = analyst or llm
     app = FastAPI(title="Poker Face", version="0.1.0")
     # Local only: refuse other Host names, so a web page can't use DNS rebinding to spend the player's Gemini quota.
-    app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost", "testserver"])
+    app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"])
 
     @app.middleware("http")
     async def guard(request: Request, call_next):
@@ -185,7 +186,7 @@ def create_app(store: Store, llm, analyst=None, webhook_url: str = "", post=post
             except LLMError as exc:
                 store.log(game_id, "analysis_failed", error=type(exc).__name__)
                 raise HTTPException(503, "The analysis model didn't answer. Try again in a moment.") from None
-            store.save_review(game_id, report.to_dict(), briefing(report))
+            store.save_review(game_id, report.to_dict(), briefing(report, cites(scenario, game)))
             v = report.verified
             store.log(game_id, "analysis", model=report.model, cached=report.cached, facts=len(v.facts),
                       leaks=len(v.leaks), tips=len(v.tips), dropped=len(v.dropped))
@@ -223,10 +224,15 @@ def create_app(store: Store, llm, analyst=None, webhook_url: str = "", post=post
             _, review, clean, changes = checked(game_id, body.text)
             if review["status"] == "sent":
                 raise HTTPException(409, "This briefing was already posted.")
+            if review["status"] == "unknown":  # it may be in the channel already: never risk a second copy
+                raise HTTPException(409, "This briefing might be in the channel: Discord didn't confirm it. "
+                                    "Check the channel, and post it there by hand if it's missing.")
             if len(clean) > DISCORD_LIMIT:
                 raise HTTPException(422, f"The briefing is {len(clean)} characters and Discord takes {DISCORD_LIMIT}. "
                                     "Trim it, then check again.")
             store.log(game_id, "approved", chars=len(clean), **counts(changes))
+            # Locked before it leaves: if the server dies mid-post, it is never sent a second time.
+            store.update_review(game_id, final=clean, status="unknown", delivery="posting")
             status, reason = post(webhook_url, clean)
             store.update_review(game_id, final=clean, status=status, delivery=reason or None)
             store.log(game_id, "discord", status=status, reason=reason)
