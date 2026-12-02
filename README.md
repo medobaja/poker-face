@@ -10,6 +10,7 @@
 [![tests](https://github.com/medobaja/poker-face/actions/workflows/tests.yml/badge.svg)](https://github.com/medobaja/poker-face/actions/workflows/tests.yml)
 ![Python 3.12](https://img.shields.io/badge/python-3.12-3776AB)
 ![Gemini free tier](https://img.shields.io/badge/Gemini-free%20tier-1A73E8)
+[![MIT license](https://img.shields.io/badge/license-MIT-3DA639)](LICENSE)
 
 Under the hood: guardrails enforced in code, a post-call analysis where every claim must quote the transcript, evals that run in CI, and your approval before anything leaves your computer.
 
@@ -168,4 +169,4 @@ CI runs the same two commands (the eval with `--check`), plus ruff and a secret 
 
 ---
 
-Built by [Mohamed Osama ALbaaja](https://www.linkedin.com/in/mohamedalbaja) with AI pair programming (Claude Code).
+Built by [Mohamed Osama ALbaaja](https://www.linkedin.com/in/mohamedalbaja) with AI pair programming (Claude Code). [MIT License](LICENSE); the fonts are under the SIL Open Font License.
