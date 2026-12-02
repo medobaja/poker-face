@@ -115,10 +115,36 @@
     <div class="actions">
       <button type="button" id="again">Play again <span class="key">[R]</span></button>
       <button type="button" id="switch">Switch call <span class="key">[S]</span></button>
+      <button type="button" id="brief" class="quiet" disabled>Write the briefing <span class="key">[B]</span></button>
     </div>
   </section>
 
-  <section id="review" class="screen" hidden></section>
+  <section id="review" class="screen" aria-labelledby="review-h" hidden>
+    <h2 id="review-h" class="display" tabindex="-1">Brief the team</h2>
+    <p class="review-lede">Edit the draft, check it for leaks, then approve it. Only the checked text goes to your
+      team's Discord, and the server checks it again before it posts.</p>
+    <div class="review-cols">
+      <div>
+        <div class="pane-head"><label class="label" for="brief-text">Draft</label><span class="label count"></span></div>
+        <textarea id="brief-text" spellcheck="true" autocomplete="off"></textarea>
+        <div class="review-actions">
+          <button type="button" id="check">Check for leaks</button>
+          <button type="button" id="approve" disabled>Approve and post</button>
+        </div>
+        <p class="review-state" role="status"></p>
+      </div>
+      <div>
+        <div class="pane-head"><h3 class="label">What will be posted</h3><span class="label changes-count"></span></div>
+        <pre class="checked empty" tabindex="0" aria-label="The briefing after the leak check"></pre>
+        <ol class="changes" aria-label="What the leak check changed"></ol>
+        <h3 class="label audit-h">Audit log</h3>
+        <ol class="audit" aria-label="Audit log"></ol>
+      </div>
+    </div>
+    <div class="actions">
+      <button type="button" id="back" class="quiet">Back to the scorecard <span class="key">[ESC]</span></button>
+    </div>
+  </section>
 </main>
 
 <!-- Your hand: the three secrets, held half below the edge of the screen during the call. -->

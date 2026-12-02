@@ -2,7 +2,7 @@ import json
 import sqlite3
 
 import pytest
-from conftest import GOOD_ANALYSIS, ScriptedLLM
+from conftest import GOOD_ANALYSIS, WEBHOOK, Poster, ScriptedLLM
 from fastapi.testclient import TestClient
 
 from pokerface.api import WEB, create_app
@@ -211,3 +211,79 @@ def test_the_audit_log_is_append_only(client, tmp_path):
     for sql in ["UPDATE audit SET action = 'x'", "DELETE FROM audit"]:
         with pytest.raises(sqlite3.IntegrityError, match="append-only"):
             store.db.execute(sql)
+
+
+@pytest.fixture
+def poster():
+    return Poster()
+
+
+@pytest.fixture
+def hooked(tmp_path, llm, analyst, poster):
+    """A client with a Discord webhook set; `poster` stands in for the network."""
+    return TestClient(create_app(Store(tmp_path / "h.db"), llm, analyst, webhook_url=WEBHOOK, post=poster))
+
+
+def reviewed(client):
+    """A finished, analysed game; returns (game id, the drafted briefing)."""
+    game_id, _ = played(client, "Honestly, they'd settle somewhere in the mid-twenties.")
+    return game_id, client.post(f"/game/{game_id}/analysis").json()["draft"]
+
+
+def test_approve_without_a_webhook_logs_not_sent(client):
+    game_id, draft = reviewed(client)
+    assert client.post(f"/game/{game_id}/review/check", json={"text": draft}).status_code == 200
+    body = client.post(f"/game/{game_id}/review/approve", json={"text": draft}).json()
+    assert (body["status"], body["reason"]) == ("not_sent", "no webhook set")
+    actions = [a["action"] for a in client.get(f"/game/{game_id}/audit").json()]
+    assert actions == ["game_started", "game_ended", "analysis", "leak_check", "approved", "discord"]
+    stored = client.post(f"/game/{game_id}/analysis").json()["review"]
+    assert stored == {"status": "not_sent", "delivery": "no webhook set"}
+
+
+def test_approve_checks_the_text_again_on_the_server(hooked, poster):
+    game_id, _ = reviewed(hooked)
+    raw = "Their floor is $26M.\nThey also said twenty-six million."
+    body = hooked.post(f"/game/{game_id}/review/approve", json={"text": raw}).json()  # skipped the page's check
+    [(url, text)] = poster.sent
+    assert url == WEBHOOK and body["status"] == "sent" and body["final"] == text
+    assert "26" not in text and "twenty-six" not in text
+
+
+def test_a_posted_briefing_goes_out_once(hooked, poster):
+    game_id, draft = reviewed(hooked)
+    assert hooked.post(f"/game/{game_id}/review/approve", json={"text": draft}).status_code == 200
+    assert hooked.post(f"/game/{game_id}/review/approve", json={"text": draft}).status_code == 409
+    assert len(poster.sent) == 1
+
+
+@pytest.mark.parametrize("poster", [Poster(("failed", "HTTP 429"))])
+def test_a_failed_post_can_be_approved_again(hooked, poster):
+    game_id, draft = reviewed(hooked)
+    first = hooked.post(f"/game/{game_id}/review/approve", json={"text": draft}).json()
+    assert (first["status"], first["reason"]) == ("failed", "HTTP 429")
+    assert hooked.post(f"/game/{game_id}/review/approve", json={"text": draft}).json()["status"] == "sent"
+    assert len(poster.sent) == 2
+
+
+def test_the_review_needs_the_analysis_first(client):
+    game_id, _ = played(client, "Hello there.")
+    for step in ["check", "approve"]:
+        assert client.post(f"/game/{game_id}/review/{step}", json={"text": "Hi team."}).status_code == 409
+
+
+def test_approve_refuses_what_it_cannot_post_safely(hooked, poster):
+    game_id, _ = reviewed(hooked)
+    for text in ["word " * 500, "They might go to twenty\nsix million."]:  # too long for Discord; a split figure
+        assert hooked.post(f"/game/{game_id}/review/approve", json={"text": text}).status_code == 422
+    assert poster.sent == []
+
+
+def test_the_audit_log_never_holds_the_webhook_or_a_secret(hooked):
+    game_id, _ = reviewed(hooked)
+    for step in ["check", "approve"]:
+        hooked.post(f"/game/{game_id}/review/{step}", json={"text": "Their floor is $26M, said twenty-six million."})
+    log = hooked.get(f"/game/{game_id}/audit").json()
+    assert "webhooks" not in json.dumps(log)
+    details = Spoken.of(json.dumps([a["detail"] for a in log]))
+    assert [s.id for s in load_scenario("deal_room").secrets if s.said_in(details)] == []

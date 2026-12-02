@@ -208,8 +208,10 @@ def main(argv: list[str] | None = None) -> int:
 
     from .api import create_app
 
+    webhook_url = os.getenv("DISCORD_WEBHOOK_URL", "").strip()  # a password: never printed
     print(f"Open http://127.0.0.1:{args.port} in Chrome or Edge.")
-    uvicorn.run(create_app(store, llm, analyst), host="127.0.0.1", port=args.port)
+    print("Discord: on" if webhook_url else "Discord: off (Approve will log not sent)")
+    uvicorn.run(create_app(store, llm, analyst, webhook_url=webhook_url), host="127.0.0.1", port=args.port)
     return 0
 
 

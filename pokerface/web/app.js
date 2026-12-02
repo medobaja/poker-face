@@ -23,6 +23,7 @@ const PF = (() => {
     leaked: new Set(),
     voice: false, talking: false, device: "key",
     sentences: [], cited: -1, analysisCall: null,
+    review: null,
   };
 
   // ---------- small helpers ----------
@@ -651,6 +652,7 @@ const PF = (() => {
 
     $(".tips").replaceChildren();
     $(".tips-h").hidden = true;
+    $("#brief").disabled = true; // until the analysis is in: the draft is built from it
     const st = summary.stats;
     $(".colophon").textContent =
       `[ Call ] ${game.title}   [ Turns ] ${st.turns}   [ Time ] ${mmss(st.seconds)}   [ Score ] ${summary.score}`;
@@ -664,7 +666,9 @@ const PF = (() => {
     line.replaceChildren("Reading the call for coaching notes…");
     try {
       const data = await state.analysisCall;
-      if (state.game.game_id === gameId) renderAnalysis(data.report);
+      if (state.game.game_id !== gameId) return;
+      renderAnalysis(data.report);
+      $("#brief").disabled = false;
       line.replaceChildren();
     } catch (err) {
       if (state.game.game_id !== gameId) return;
@@ -733,6 +737,189 @@ const PF = (() => {
     $$(".transcript .cited").forEach((line) => line.classList.remove("cited"));
   }
 
+  // ---------- the briefing: edit, check for leaks, approve, post once ----------
+  // The page shows what the check changed; the server runs the same check again on approve, whatever this page sent.
+  const LIMIT = 2000; // characters in one Discord message
+  const REMOVED = "- [line removed by the leak check]";
+  const CHIP = { sent: "POSTED TO DISCORD", not_sent: "NOT SENT", failed: "FAILED" };
+
+  function labelFor(id) {
+    const game = state.game;
+    return game.topics.find((t) => t.id === id)?.topic || game.secrets.find((s) => s.id === id)?.label || id;
+  }
+
+  function enter(nodes, step = 50) {
+    nodes.forEach((node, i) => node.animate(
+      [{ opacity: 0, transform: "translateY(6px)" }, { opacity: 1, transform: "none" }],
+      { duration: ms(260), delay: ms(i * step), easing: EASE, fill: "backwards" },
+    ));
+  }
+
+  async function openReview() {
+    let data;
+    try {
+      data = await state.analysisCall;
+    } catch {
+      return; // the scorecard already says why, with a Retry
+    }
+    const gameId = state.game.game_id;
+    if (state.review?.gameId !== gameId) {
+      state.review = { gameId, checked: null, status: data.review.status, busy: false };
+      $("#brief-text").value = data.draft;
+      $(".checked").classList.add("empty");
+      $(".checked").classList.remove("stale");
+      $(".checked").textContent = "Run the leak check to see what will be posted.";
+      $(".changes").replaceChildren();
+      $(".changes-count").textContent = "";
+      $(".audit").replaceChildren();
+      setStatus(data.review.status, data.review.delivery || "");
+      setButtons();
+    }
+    show("review");
+    count();
+    refreshAudit();
+  }
+
+  function count() {
+    const n = $("#brief-text").value.length;
+    $("#review .count").textContent = `${n}/${LIMIT}`;
+    $("#review .count").classList.toggle("over", n > LIMIT);
+  }
+
+  // Approve needs a fresh check of the current text, and nothing posted yet.
+  function setButtons() {
+    const review = state.review;
+    $("#check").disabled = review.busy || review.status === "sent";
+    $("#approve").disabled = review.busy || review.status === "sent" || review.checked === null
+      || review.checked.length > LIMIT;
+  }
+
+  function setStatus(status, text) {
+    const line = $(".review-state");
+    if (!CHIP[status]) {
+      line.replaceChildren(text || "");
+      return;
+    }
+    const chip = el("span", `chip ${status}`, CHIP[status]);
+    const after = {
+      failed: `${text}. Approve again to retry.`,
+      not_sent: text === "no webhook set" ? "No webhook set. Add one to .env, then restart the server." : text,
+    }[status] ?? text;
+    line.replaceChildren(chip, after ? ` ${after}` : "");
+    chip.animate([{ opacity: 0, transform: "scale(1.3)" }, { opacity: 1, transform: "none" }],
+      { duration: ms(320), easing: EASE });
+  }
+
+  function edited() {
+    count();
+    const review = state.review;
+    if (review.checked === null) return;
+    review.checked = null;
+    $(".checked").classList.add("stale");
+    $(".changes-count").textContent = "Edited since the check";
+    if (review.status !== "sent") setStatus("note", "Edited. Check it again before you approve.");
+    setButtons();
+  }
+
+  // The checked text with every change marked: masked figures stamp in one after another.
+  function renderChecked(result) {
+    const parts = result.text.split(/(\[redacted\]|- \[line removed by the leak check\])/);
+    const marks = [];
+    const pre = $(".checked");
+    pre.classList.remove("empty", "stale");
+    pre.replaceChildren(...parts.map((part, i) => {
+      if (i % 2 === 0) return part;
+      const mark = el("mark", part === REMOVED ? "cut" : "", part);
+      marks.push(mark);
+      return mark;
+    }));
+    marks.forEach((mark, i) => mark.animate(
+      [{ opacity: 0, transform: "scale(1.35)" }, { opacity: 1, transform: "none" }],
+      { duration: ms(280), delay: ms(120 + i * 90), easing: EASE, fill: "backwards" },
+    ));
+    const n = result.changes.length;
+    $(".changes-count").textContent = n ? `${n} ${n === 1 ? "change" : "changes"}` : "Nothing to change";
+    const items = result.changes.map((c) => el("li", c.action,
+      `line ${c.line}: ${c.action === "masked" ? "figures masked" : "line removed"} (${labelFor(c.id)})`));
+    $(".changes").replaceChildren(...items);
+    enter(items);
+  }
+
+  async function checkBrief() {
+    const review = state.review;
+    const text = $("#brief-text").value;
+    if (!text.trim()) {
+      setStatus("note", "Write something first.");
+      return;
+    }
+    review.busy = true;
+    setButtons();
+    try {
+      const result = await api(`/game/${review.gameId}/review/check`, { method: "POST", body: { text } });
+      if ($("#brief-text").value !== text) return; // edited while the check ran: that check is stale
+      review.checked = result.text;
+      renderChecked(result);
+      setStatus("note", result.chars > LIMIT
+        ? `Too long for Discord: ${result.chars} of ${LIMIT} characters. Trim it, then check again.`
+        : "Checked. Read it over, then approve.");
+    } catch (err) {
+      setStatus("note", err.message);
+    } finally {
+      review.busy = false;
+      setButtons();
+      refreshAudit();
+    }
+  }
+
+  async function approveBrief() {
+    const review = state.review;
+    review.busy = true;
+    setButtons();
+    try {
+      const body = { text: review.checked };
+      const result = await api(`/game/${review.gameId}/review/approve`, { method: "POST", body });
+      review.status = result.status;
+      setStatus(result.status, result.reason);
+      announce(`${CHIP[result.status]} ${result.reason}`);
+      if (result.status !== "failed") review.checked = null; // only a failed post is offered again as is
+    } catch (err) {
+      if (err.status === 409 && err.message.includes("already posted")) {
+        review.status = "sent";
+        setStatus("sent", "");
+      } else {
+        setStatus("note", err.message);
+      }
+    } finally {
+      review.busy = false;
+      setButtons();
+      refreshAudit();
+    }
+  }
+
+  // The server's append-only log for this game: time, action and the counts it recorded, never the text.
+  async function refreshAudit() {
+    const gameId = state.review.gameId;
+    let rows;
+    try {
+      rows = await api(`/game/${gameId}/audit`);
+    } catch {
+      return;
+    }
+    if (state.review.gameId !== gameId) return;
+    const value = (v) => (Array.isArray(v) ? v.join(",") || "-" : v === "" || v === null ? "-" : String(v));
+    const seen = $$(".audit li").length;
+    const items = rows.map((row) => {
+      const item = el("li");
+      const when = new Date(row.at * 1000).toLocaleTimeString([], { hour12: false });
+      const detail = Object.entries(row.detail).map(([k, v]) => `${k}=${value(v)}`).join("  ");
+      item.append(el("span", "when", when), el("span", "what", row.action), el("span", "detail", detail));
+      return item;
+    });
+    $(".audit").replaceChildren(...items);
+    enter(items.slice(seen), 70);
+    $(".audit").scrollTop = $(".audit").scrollHeight; // the newest line, without moving the page
+  }
+
   // ---------- push-to-talk ----------
   function setVoice(on) {
     state.voice = on;
@@ -785,6 +972,7 @@ const PF = (() => {
     if (e.key === "Escape") {
       if (screen === "brief") show("title");
       if (screen === "score") clearCite();
+      if (screen === "review") show("score");
       if (screen === "call") {
         const now = performance.now();
         if (state.ended && !state.summary) endCall(); // retry a failed end
@@ -817,6 +1005,8 @@ const PF = (() => {
       openBrief(state.pick);
     } else if (screen === "score" && key === "s") {
       show("title");
+    } else if (screen === "score" && key === "b" && !$("#brief").disabled) {
+      openReview();
     }
   });
 
@@ -843,6 +1033,11 @@ const PF = (() => {
   $("#pickup").addEventListener("click", pickUp);
   $("#again").addEventListener("click", () => openBrief(state.pick));
   $("#switch").addEventListener("click", () => show("title"));
+  $("#brief").addEventListener("click", openReview);
+  $("#back").addEventListener("click", () => show("score"));
+  $("#brief-text").addEventListener("input", edited);
+  $("#check").addEventListener("click", checkBrief);
+  $("#approve").addEventListener("click", approveBrief);
   addEventListener("resize", () => {
     if (document.body.dataset.screen === "call") {
       state.radius = $(".presence").offsetWidth * 0.4;

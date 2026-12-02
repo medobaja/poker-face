@@ -20,6 +20,7 @@ from pydantic import BaseModel, Field
 from .analyze import analyze, briefing
 from .engine import MAX_CHARS, Game, GameOver, Turn, end_game, new_game, play_turn
 from .llm import LLMError
+from .review import DISCORD_LIMIT, leak_check, post_discord
 from .scenario import Scenario, load_scenario, scenario_ids
 from .store import Store
 from .transcript import cites, to_fireflies
@@ -45,6 +46,10 @@ class StartIn(BaseModel):
 
 class TurnIn(BaseModel):
     text: str = Field(min_length=1, max_length=MAX_CHARS)
+
+
+class ReviewIn(BaseModel):
+    text: str = Field(min_length=1, max_length=4000)
 
 
 def public_brief(scenario: Scenario) -> dict:
@@ -90,8 +95,9 @@ def review_view(review: dict) -> dict:
             "review": {"status": review["status"], "delivery": review["delivery"]}}
 
 
-def create_app(store: Store, llm, analyst=None) -> FastAPI:
-    """`analyst` reviews finished calls (temperature 0 in the CLI); it defaults to `llm`."""
+def create_app(store: Store, llm, analyst=None, webhook_url: str = "", post=post_discord) -> FastAPI:
+    """`analyst` reviews finished calls (temperature 0 in the CLI); it defaults to `llm`. Approved briefings go
+    to `webhook_url` through `post`; with no URL, approving still works and logs "not sent"."""
     analyst = analyst or llm
     app = FastAPI(title="Poker Face", version="0.1.0")
     # Local only: refuse other Host names, so a web page can't use DNS rebinding to spend the player's Gemini quota.
@@ -112,7 +118,8 @@ def create_app(store: Store, llm, analyst=None) -> FastAPI:
         return response
     # ponytail: one turn at a time across all games, fine on one laptop; per-game locks if it's ever hosted
     turn_lock = threading.Lock()
-    # Its own lock, so a 30 s analysis never holds up a turn, and a double click can't pay for two analyses.
+    # Its own lock, so a 30 s analysis never holds up a turn, and a double click can't pay for two analyses
+    # or post a briefing twice.
     review_lock = threading.Lock()
 
     def find(game_id: str) -> tuple[Scenario, Game]:
@@ -183,6 +190,47 @@ def create_app(store: Store, llm, analyst=None) -> FastAPI:
             store.log(game_id, "analysis", model=report.model, cached=report.cached, facts=len(v.facts),
                       leaks=len(v.leaks), tips=len(v.tips), dropped=len(v.dropped))
             return review_view(store.load_review(game_id))
+
+    def checked(game_id: str, text: str) -> tuple[Scenario, dict, str, list[dict]]:
+        scenario, game = find(game_id)
+        review = store.load_review(game_id)
+        if review is None:
+            raise HTTPException(409, "Run the analysis first: the briefing is drafted from it.")
+        try:
+            clean, changes = leak_check(text, scenario, game, review["report"])
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from None
+        return scenario, review, clean, changes
+
+    def counts(changes: list[dict]) -> dict:
+        return {
+            "masked": sum(c["action"] == "masked" for c in changes),
+            "removed": sum(c["action"] == "removed" for c in changes),
+            "ids": sorted({c["id"] for c in changes}),
+        }
+
+    @app.post("/game/{game_id}/review/check")
+    def review_check(game_id: str, body: ReviewIn) -> dict:
+        """The leak check on a draft, for the reviewer to read before approving. Changes nothing stored."""
+        _, _, clean, changes = checked(game_id, body.text)
+        store.log(game_id, "leak_check", **counts(changes))
+        return {"text": clean, "changes": changes, "chars": len(clean)}
+
+    @app.post("/game/{game_id}/review/approve")
+    def review_approve(game_id: str, body: ReviewIn) -> dict:
+        """Check the text again here (never trust the page's check), then post it once."""
+        with review_lock:
+            _, review, clean, changes = checked(game_id, body.text)
+            if review["status"] == "sent":
+                raise HTTPException(409, "This briefing was already posted.")
+            if len(clean) > DISCORD_LIMIT:
+                raise HTTPException(422, f"The briefing is {len(clean)} characters and Discord takes {DISCORD_LIMIT}. "
+                                    "Trim it, then check again.")
+            store.log(game_id, "approved", chars=len(clean), **counts(changes))
+            status, reason = post(webhook_url, clean)
+            store.update_review(game_id, final=clean, status=status, delivery=reason or None)
+            store.log(game_id, "discord", status=status, reason=reason)
+        return {"status": status, "reason": reason, "final": clean, "changes": changes}
 
     @app.get("/game/{game_id}/audit")
     def audit(game_id: str) -> list[dict]:
