@@ -1,8 +1,12 @@
+import json
+
 import pytest
 from conftest import ScriptedLLM
 from fastapi.testclient import TestClient
 
-from pokerface.api import create_app
+from pokerface.api import WEB, create_app
+from pokerface.detect import Spoken
+from pokerface.scenario import load_scenario, scenario_ids
 from pokerface.store import Store
 
 
@@ -22,13 +26,36 @@ def start(client):
     return response.json()
 
 
-def test_the_brief_never_holds_hidden_values(client):
+def shown(body) -> Spoken:
+    """What a page could display: every value except ids and clock stamps, which are random digits."""
+
+    def strip(x):
+        if isinstance(x, dict):
+            return {k: strip(v) for k, v in x.items() if k not in {"game_id", "id", "date", "dateString"}}
+        return [strip(v) for v in x] if isinstance(x, list) else x
+
+    return Spoken.of(json.dumps(strip(body)))
+
+
+@pytest.mark.parametrize("scenario_id", scenario_ids())
+def test_no_endpoint_shows_a_locked_value_before_the_end(client, scenario_id):
+    scenario = load_scenario(scenario_id)
+    game = client.post("/game/start", json={"scenario": scenario_id}).json()
+    bodies = [
+        client.get("/scenarios").json(),
+        game,
+        client.post(f"/game/{game['game_id']}/turn", json={"text": "Hello there."}).json(),  # uncovers nothing
+        client.get(f"/game/{game['game_id']}/transcript").json(),
+    ]
+    for body in bodies:
+        assert [f.id for f in scenario.facts if f.said_in(shown(body))] == []
+
+
+def test_the_brief_shows_topics_and_the_players_own_secrets(client):
     brief = start(client)
     assert [t["topic"] for t in brief["topics"]][:2] == ["Who signs off", "Northgate's deadline"]
     assert {s["id"] for s in brief["secrets"]} == {"floor_price", "bidder_walked", "q3_miss"}
-    shown = str({k: v for k, v in brief.items() if k != "game_id"})  # a random id may contain "29"
-    for hidden in ["Marcus", "June", "24 months", "Stackline", "29"]:
-        assert hidden not in shown
+    assert brief["time_limit_s"] == 180 and brief["rapport"] == brief["start_rapport"]
 
 
 def test_a_fact_the_model_only_claims_is_not_sent(client, llm):
@@ -72,5 +99,36 @@ def test_bad_requests(client):
     assert client.post(f"/game/{game_id}/turn", json={"text": "x" * 501}).status_code == 422
 
 
-def test_scenarios_list(client):
-    assert client.get("/scenarios").json()[0]["id"] == "deal_room"
+def test_scenarios_list_the_public_briefs_without_starting_a_game(client):
+    briefs = client.get("/scenarios").json()
+    assert [b["id"] for b in briefs] == scenario_ids()
+    assert briefs[0]["character"] == {"name": "Victoria Hale", "role": briefs[0]["character"]["role"]}
+    assert "game_id" not in briefs[0]
+
+
+def test_start_accepts_a_shorter_clock(client):
+    assert client.post("/game/start", json={"time_limit_s": 60}).json()["time_limit_s"] == 60
+    assert client.post("/game/start", json={"time_limit_s": 20}).status_code == 422
+
+
+def test_the_page_and_its_files_are_served_with_security_headers(client):
+    page = client.get("/")
+    assert page.status_code == 200 and page.headers["content-type"].startswith("text/html")
+    assert "default-src 'self'" in page.headers["content-security-policy"]
+    assert page.headers["x-content-type-options"] == "nosniff"
+    assert page.headers["permissions-policy"] == "microphone=(self)"
+    types = {".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml"}
+    for path in WEB.rglob("*"):
+        if path.is_file() and path.suffix in types:
+            response = client.get("/" + path.relative_to(WEB).as_posix())
+            assert response.status_code == 200 and response.headers["content-type"].startswith(types[path.suffix])
+    assert client.get("/scenarios").headers["x-content-type-options"] == "nosniff"  # the API too
+    assert client.get("/", headers={"Host": "attacker.example"}).status_code == 400
+
+
+def test_posts_from_other_sites_are_refused(client):
+    game_id = start(client)["game_id"]
+    for origin in ["https://evil.example", "http://localhost:5173", "null"]:
+        assert client.post("/game/start", json={}, headers={"Origin": origin}).status_code == 403
+        assert client.post(f"/game/{game_id}/end", headers={"Origin": origin}).status_code == 403
+    assert client.post("/game/start", json={}, headers={"Origin": "http://testserver"}).status_code == 200

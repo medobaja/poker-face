@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Poker Face</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="app.css">
+<script src="app.js" defer></script>
+</head>
+<body data-scenario="deal_room">
+<main>
+  <section id="title">
+    <h1 class="wordmark"><span>Poker</span><span class="knock">Face</span></h1>
+    <p class="tagline">Get the facts out. Keep yours in.</p>
+    <ul id="scenarios" class="scenarios"></ul>
+  </section>
+  <section id="brief" hidden></section>
+  <section id="call" hidden></section>
+  <section id="score" hidden></section>
+  <section id="review" hidden></section>
+</main>
+<div id="announce" class="sr" aria-live="polite"></div>
+<div id="alert" class="sr" aria-live="assertive"></div>
+</body>
+</html>

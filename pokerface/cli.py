@@ -208,6 +208,7 @@ def main(argv: list[str] | None = None) -> int:
 
     from .api import create_app
 
+    print(f"Open http://127.0.0.1:{args.port} in Chrome or Edge.")
     uvicorn.run(create_app(store, llm), host="127.0.0.1", port=args.port)
     return 0
 

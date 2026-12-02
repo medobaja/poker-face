@@ -1,0 +1,32 @@
+/* Poker Face. Raw colours live per scenario on body[data-scenario]; components read only the role tokens. */
+:root {
+  --pf-graphite: #0E0F12;
+  --pf-bone: #ECE6DA;
+  --pf-steel: #8E939C;
+  --pf-leak: #F04A3A;
+  --pf-shield: #6FB7C9;
+  --ease: cubic-bezier(.22, 1, .36, 1);
+  --motion: 1;
+  --display: "Archivo", "Bahnschrift", "Arial Narrow", sans-serif;
+  --ui: "Segoe UI", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", Consolas, monospace;
+}
+body[data-scenario="deal_room"] { --pf-bg: #0F1726; --pf-surface: #18223A; --pf-ink: #ECE6DA; --pf-accent: #C9A35A; }
+body[data-scenario="night_shift"] { --pf-bg: #15120E; --pf-surface: #221C15; --pf-ink: #F0E4CC; --pf-accent: #E39A2D; }
+
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; }
+body { background: var(--pf-bg); color: var(--pf-ink); font: 16px/1.5 var(--ui); }
+main { max-width: 1200px; margin: 0 auto; padding: 48px 32px; }
+[hidden] { display: none !important; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.wordmark { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; margin: 0;
+  font: 900 72px/0.92 var(--display); font-stretch: 62%; text-transform: uppercase; letter-spacing: -0.01em; }
+.wordmark .knock { background: var(--pf-ink); color: var(--pf-bg); padding: 0 6px 0 2px; }
+.tagline { color: var(--pf-steel); margin: 16px 0 32px; }
+.scenarios { list-style: none; padding: 0; margin: 0; display: flex; gap: 16px; flex-wrap: wrap; }
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --motion: 0; }
+}
