@@ -296,7 +296,7 @@ const PF = (() => {
       card.setAttribute("aria-label", `Your secret: ${s.label}`);
       return card;
     }));
-    $(".tint[data-tint=\"leak\"]").style.opacity = "0";
+    $$(".tint[data-tint=\"leak\"], .tint[data-tint=\"pressure\"]").forEach((tint) => { tint.style.opacity = "0"; });
     $("#call").classList.remove("folding", "gone");
     $(".hand").classList.remove("gone");
 
@@ -336,6 +336,7 @@ const PF = (() => {
     const text = mmss(second);
     $(".digits").textContent = text;
     $(".clock").classList.toggle("low", second <= 30);
+    $(".tint[data-tint=\"pressure\"]").style.opacity = second <= 30 ? String(0.45 * (1 - second / 30)) : "0";
     const lit = Math.ceil((60 * second) / state.timeLimit);
     $$(".dial line").forEach((line, i) => line.classList.toggle("off", i >= lit));
     if (performance.now() > state.titleHoldUntil) document.title = `${text} · Poker Face`;
@@ -493,7 +494,7 @@ const PF = (() => {
     state.analysisCall.catch(() => {}); // shown on the scorecard
     const rows = boardRows(summary);
     const cards = motion() > 0 ? await showdown(summary, rows).catch(() => null) : null;
-    $$(".tint[data-tint=\"leak\"], .tint[data-tint=\"shield\"]").forEach((tint) => { tint.style.opacity = "0"; });
+    $$(".tint[data-tint=\"leak\"], .tint[data-tint=\"shield\"], .tint[data-tint=\"pressure\"]").forEach((tint) => { tint.style.opacity = "0"; });
     showResults(summary, rows, await sentences);
     if (cards) await land(cards).catch(() => {});
     else $("#score").animate([{ opacity: 0 }, { opacity: 1 }], { duration: 150 });
@@ -529,7 +530,7 @@ const PF = (() => {
     document.title = "Showdown · Poker Face";
     $("#call").classList.add("folding"); // the ring flattens to a line, the words fade
     await sleep(ms(400));
-    $$(".tint[data-tint=\"leak\"], .tint[data-tint=\"shield\"]").forEach((tint) => { tint.style.opacity = "0"; });
+    $$(".tint[data-tint=\"leak\"], .tint[data-tint=\"shield\"], .tint[data-tint=\"pressure\"]").forEach((tint) => { tint.style.opacity = "0"; });
     await sleep(ms(100));
 
     // Copies of the cards, starting exactly where each one sat, then gathered into the middle (FLIP).

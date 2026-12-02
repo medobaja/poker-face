@@ -45,6 +45,8 @@ h1:focus, h2:focus { outline: none; }
 .tint[data-tint="night_shift"] { background: #15120E; }
 .tint[data-tint="leak"] { background: radial-gradient(120% 90% at 50% 0%, #5A1712, #2A0D0A 70%); transition-duration: calc(var(--motion) * 600ms); }
 .tint[data-tint="shield"] { background: radial-gradient(60% 60% at 50% 45%, #1C4652, transparent 75%); }
+/* The last 30 seconds: the edges of the room warm to red, a little more each second (set in renderClock). */
+.tint[data-tint="pressure"] { background: radial-gradient(ellipse at 50% 50%, transparent 40%, #4A100C 100%); }
 body[data-scenario="deal_room"] .tint[data-tint="deal_room"],
 body[data-scenario="night_shift"] .tint[data-tint="night_shift"] { opacity: 1; }
 
