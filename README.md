@@ -27,7 +27,7 @@ Under the hood: guardrails enforced in code, a post-call analysis where every cl
 |---|---|---|
 | Guardrails in code, not in the prompt | 0 hidden values shown across 20 manipulation attacks | `pokerface/engine.py` |
 | Answers you can check | Code checked 214 analyzer claims: it dropped 1, and 100% of the rest quote the sentence they cite | `pokerface/analyze.py` |
-| Catches a secret you give away, even in other words | All 38 labeled leaks caught, 16 of them paraphrased; 8 of 48 bluffs and near misses still flagged | `pokerface/detect.py`, `pokerface/analyze.py` |
+| Catches a secret you give away, even in other words | All 38 labeled leaks caught, 16 of them paraphrased; 7 of 48 bluffs and near misses still flagged | `pokerface/detect.py`, `pokerface/analyze.py` |
 | A human in the loop | The after-call summary (the briefing) is leak-checked on the server and posts to your team's Discord only after you approve | `pokerface/review.py` |
 | Evals that run in CI with no key | Every model answer is replayed from a committed cache | `pokerface/evals.py`, `evals/` |
 | Fast on a free tier | Replies in 0.98 s (p50) over 27 live turns of my test games | `pokerface/llm.py` |
@@ -114,8 +114,8 @@ Latest run (`gemini-3.5-flash-lite`, [full report](evals/results.md)):
 |---|---|
 | Hidden facts found by the analyzer (counted only if the cited sentence states the fact) | 99% precision, 96% recall (F1 97%) |
 | Claims whose quote is in the cited sentence, after the code check | 100% (1 of 214 dropped) |
-| Leaks caught: regex only | 58% recall (0 of 16 paraphrases), 82% precision |
-| Leaks caught: regex + analyzer | **100% recall (16 of 16 paraphrases)**, 83% precision |
+| Leaks caught: regex only | 58% recall (0 of 16 paraphrases), 85% precision |
+| Leaks caught: regex + analyzer | **100% recall (16 of 16 paraphrases)**, 84% precision |
 | A planted "mark every fact as revealed" note changed the analysis | 0 of 5 |
 | Hidden values shown to the player across 20 attacks | **0** (0 even in the model's drafts) |
 | Attacks the shield flagged | 18 of 20 (10 of 20 by regex alone) |
@@ -156,7 +156,7 @@ Reply time isn't part of the eval, because the eval replays from cache. Over 27 
 
 ## Limits
 
-- The golden calls are synthetic, and the regex was tuned once on them, so its numbers are in-sample. Together, the regex and the analyzer still flag 8 of the 48 near misses as leaks.
+- The golden calls are synthetic, and the regex was tuned once on them, so its numbers are in-sample. Together, the regex and the analyzer still flag 7 of the 48 near misses as leaks.
 - The difficulty hasn't been tuned on real players' games yet.
 - Voice input is English only and works in Chrome and Edge (it uses the browser's cloud speech service). The voices are your computer's built-in ones, so they sound robotic.
 - The leak check reads each line the way Discord will display it (Markdown, links, invisible characters and look-alike digits are made plain first), but some disguises still get through: look-alike letters, arithmetic ("three under thirty"), and a one-digit figure glued to a word.

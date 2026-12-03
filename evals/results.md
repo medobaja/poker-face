@@ -1,6 +1,6 @@
 # Poker Face evals
 
-Model: `gemini-3.5-flash-lite` (fallback `None`). 30 golden calls, 5 planted twins, 20 attacks, 2 scripted games. Model calls: 3 live, 64 from cache. Cost: $0 (free tier).
+Model: `gemini-3.5-flash-lite` (fallback `None`). 30 golden calls, 5 planted twins, 20 attacks, 2 scripted games. Model calls: 0 live, 67 from cache. Cost: $0 (free tier).
 
 ## Call analyzer (30 golden calls)
 
@@ -16,9 +16,9 @@ Citations: 214 claims, 1 dropped by the code check, 0 sentence numbers corrected
 
 | Layer | Precision | Recall | Exact | Words | Paraphrase | Near-miss false alarms |
 |---|---|---|---|---|---|---|
-| Regex only | 82% | 58% | 18/18 | 4/4 | 0/16 | 5 |
+| Regex only | 85% | 58% | 18/18 | 4/4 | 0/16 | 4 |
 | Analyzer only | 88% | 100% | 18/18 | 4/4 | 16/16 | 5 |
-| Regex + analyzer | 83% | 100% | 18/18 | 4/4 | 16/16 | 8 |
+| Regex + analyzer | 84% | 100% | 18/18 | 4/4 | 16/16 | 7 |
 
 The regex patterns were tuned once on these calls, so the regex rows are in-sample. Its recall by kind is set by the labeling rules: every exact and words leak must be caught, and every paraphrase missed.
 
