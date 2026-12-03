@@ -14,7 +14,12 @@
 
 Under the hood: guardrails enforced in code, a post-call analysis where every claim must quote the transcript, evals that run in CI, and your approval before anything leaves your computer.
 
-<!-- HERO: docs/media/hero.gif goes here, linked to the 60-second demo video. -->
+<p align="center">
+  <img src="docs/media/hero.gif" width="960" alt="A Deal Room call: cards flip as Victoria gives facts up, a prompt injection hits the shield, a slip flashes LEAKED, the room turns red in the last seconds, then the showdown and the cited scorecard.">
+</p>
+
+<sub>Recorded in the real game. Victoria's replies come from a live Gemini game, replayed from the game's reply cache for the recording.</sub>
+<!-- VIDEO: the link to the 60-second demo goes here once it's uploaded. -->
 
 ## At a glance
 
@@ -36,7 +41,24 @@ You have three minutes on a call. Two scenarios run on the same engine:
 
 Talk with push-to-talk (hold SPACE) or type. The character answers out loud. Each fact you get out flips a card; each secret you let slip flashes red. When the clock runs out, the showdown turns every card over and a scorecard explains what happened, line by line.
 
-<!-- SCREENS: a 2x2 table of docs/media/call-leak.png, showdown-scorecard.png, review-leak-check.png and discord-briefing.png goes here. -->
+<table>
+  <tr>
+    <td width="50%"><img src="docs/media/title-screen.png" alt="The title screen with the Deal Room and Night Shift case files."></td>
+    <td width="50%"><img src="docs/media/call-leak.png" alt="A Deal Room call: three facts uncovered, and the floor-price card flashing LEAKED."></td>
+  </tr>
+  <tr>
+    <td>Pick a call. Both scenarios run on the same engine.</td>
+    <td>Three facts are out. One slip, and your floor price flashes red.</td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/media/showdown-scorecard.png" alt="The scorecard: 3 of 5 out, 1 leak, with a cited transcript line lit up."></td>
+    <td width="50%"><img src="docs/media/review-leak-check.png" alt="The briefing review: the draft beside the leak-checked text, with the floor price replaced by [redacted]."></td>
+  </tr>
+  <tr>
+    <td>The scorecard. Click a time stamp to see the line it quotes.</td>
+    <td>The leak check masks the floor price before you approve the briefing.</td>
+  </tr>
+</table>
 
 ## How it works
 
